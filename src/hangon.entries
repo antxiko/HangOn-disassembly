@@ -1,0 +1,67 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+# Codigo que INIT copia a la RAM (0x4021-0x4056) y corre alli
+!reubica 0x42B7 0x42FC 0xEC00
+!reubica 0x70BF 0x70F8 0xEC45
+!reubica 0x5A19 0x5CFF 0xEC7E
+!reubica 0x74B5 0x74CD 0xE800
+!reubica 0x7655 0x76FD 0xE818
+0x4010   # INIT (cabecera del cartucho)
+0x41E5   # gancho H.KEYI (0xFD9A): INIT escribe JP 41E5 (0x4016)
+0x4460   # tabla 0x415C, estado 0 (0xE013), jp (hl) de 0x4755
+0x47F2   # tabla 0x415C, estado 1
+0x5813   # tabla 0x415C, estado 2
+0x4BEC   # tabla 0x415C, estado 3
+0x8BA4   # tabla 0x415C, estado 4
+0x8B63   # tabla 0x415C, estado 5
+# TABLAS (work/seeds.py)
+0x4347   # tabla 0x433F de los sprites repartidos, indice (E04D) and 3, 0
+0x4356   # tabla 0x433F de los sprites repartidos, indice (E04D) and 3, 1
+0x436E   # tabla 0x433F de los sprites repartidos, indice (E04D) and 3, 2
+0x4386   # tabla 0x433F de los sprites repartidos, indice (E04D) and 3, 3
+0x478E   # tabla 0x47EC de la animacion, (IX+1) and 3 (0x474C), 1
+0x4780   # tabla 0x47EC de la animacion, (IX+1) and 3 (0x474C), 2
+0x479E   # tabla 0x47EC de la animacion, (IX+1) and 3 (0x474C), 3
+0x76FD   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 1
+0x7812   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 2
+0x786C   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 3
+0x78C3   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 4
+0x7918   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 5
+0x7970   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 6
+0x79C5   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 7
+0x7A1C   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 8
+0x84E3   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 9
+0x84E4   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 17
+0x8536   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 18
+0x858A   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 19
+0x85DD   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 20
+0x8630   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 21
+0x8685   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 22
+0x86DA   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 23
+0x872D   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 24
+0x608B   # tabla 0x5FA3 de los pasos de la carretera, por (E031) (0x5F9D), 1
+0x60A2   # tabla 0x5FA3 de los pasos de la carretera, por (E031) (0x5F9D), 2
+0x60C9   # tabla 0x5FA3 de los pasos de la carretera, por (E031) (0x5F9D), 14
+0x6EE2   # tabla 0x5FA3 de los pasos de la carretera, por (E031) (0x5F9D), 26
+0x617C   # tabla 0x5FA3 de los pasos de la carretera, por (E031) (0x5F9D), 46
+0x6225   # tabla 0x5FA3 de los pasos de la carretera, por (E031) (0x5F9D), 64
+0x62CE   # tabla 0x5FA3 de los pasos de la carretera, por (E031) (0x5F9D), 67
+0x6388   # tabla 0x5FA3 de los pasos de la carretera, por (E031) (0x5F9D), 70
+0x92F0   # tabla 0x92B0 de las ordenes de la partitura, E0 y siguientes (0x929F), 0
+0x92DE   # tabla 0x92B0 de las ordenes de la partitura, E0 y siguientes (0x929F), 2
+0x9336   # tabla 0x92B0 de las ordenes de la partitura, E0 y siguientes (0x929F), 3
+0x92E3   # tabla 0x92B0 de las ordenes de la partitura, E0 y siguientes (0x929F), 4
+0x92E5   # tabla 0x92B0 de las ordenes de la partitura, E0 y siguientes (0x929F), 5
+0x92D6   # tabla 0x92B0 de las ordenes de la partitura, E0 y siguientes (0x929F), 9
+0x92EA   # tabla 0x92B0 de las ordenes de la partitura, E0 y siguientes (0x929F), 13
+0x930B   # tabla 0x92B0 de las ordenes de la partitura, E0 y siguientes (0x929F), 14
+0x931E   # tabla 0x92B0 de las ordenes de la partitura, E0 y siguientes (0x929F), 16
+0x92AC   # 0x9299 la mete en la pila como regreso de las ordenes de la partitura
+0x4D81   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 30
+0x4E92   # tabla 0x4D43 de los objetos, por (IX+0) and 7F (0x4D34), 31
+0x8E2D   # sonido que empieza cuando un rival se pone a la par: 0x7AE5 lo guarda en (E301)
+0x8EA4   # sonido que empieza: se guarda en (E301) desde 0x4E98 y lo salta 0x8E16
+0x8E4A   # sonido que empieza: se guarda en (E301) desde 0x525F y lo salta 0x8E16
+0x8E58   # sonido que empieza: se guarda en (E301) desde 0x54D8 y lo salta 0x8E16
+0x8E66   # sonido que empieza: se guarda en (E301) desde 0x729D y lo salta 0x8E16
+0x8E3C   # sonido que empieza: se guarda en (E301) desde 0x7AEA y lo salta 0x8E16
+0x8E8F   # sonido que empieza: se guarda en (E301) desde 0x837E y lo salta 0x8E16

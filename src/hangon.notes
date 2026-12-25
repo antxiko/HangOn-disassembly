@@ -1,0 +1,3891 @@
+# Notas del listado de Hang-On. L nombre, C comentario, B cabecera, D datos, F ancho de fila.
+B 0x4000 =====  Cabecera del cartucho y arranque  =====
+D 0x4000 0x4010 cabecera  Cabecera del cartucho: "AB" e INIT en 0x4010
+L 0x4010 arranque    INIT: copia rutinas a la RAM, limpia, enciende la otra mitad del cartucho y entra en el bucle
+L 0x414D bucle_principal    Una y otra vez, la rutina del estado que diga 0xE013
+D 0x415C 0x4168 tabla_estados  Rotulo de Sega, menu, muestra, partida, meta y fin de la partida
+F 0x415C w6
+L 0x4168 pon_letras    Sube las letras y sus colores a los tres tercios de la pantalla
+L 0x417D colores_letras    Colores de los caracteres 20 a 8F en un tercio
+L 0x41C8 lee_palabra    HL = palabra numero A de la tabla HL
+D 0x41D2 0x41E5 lista_letras  Tres subidas de 0x380 bytes desde 0xAD25: caracteres 20 a 8F de cada tercio
+F 0x41D2 1,2,1,1,w1,2,1,1,w1,2,1,1,w1
+B 0x41E5 =====  La interrupcion: lee el mando y mueve la partida  =====
+L 0x41E5 interrupcion    Gancho H.KEYI: aqui corre casi todo el juego, una vez por cuadro
+L 0x423E cuadro_partida    Todo lo que se mueve en una partida
+L 0x4269 cuadro_meta    En la meta siguen el horizonte y las motos
+L 0x426C cuadro_fin    En el fin de la partida, solo las motos
+L 0x426F pinta_marcador    Distancia, puntos, velocidad, tiempo y marcha
+L 0x427E cuadro_sonido    El sonido, siempre
+L 0x4281 sale_interrupcion    Avisa al bucle principal y devuelve los registros
+L 0x42A8 en_pausa    En pausa: el PSG mudo y nada mas
+L 0x42AD pide_y_espera    Deja en 0xE020 lo que quiere que haga la interrupcion y la espera
+L 0x42B0 espera_cuadro    Hasta que la interrupcion ponga 0xE020 a cero
+B 0x42B7 =====  Rutinas de VRAM: corren copiadas en 0xEC00  =====
+L 0x42B7 pon_direccion    Manda DE al puerto de ordenes del VDP
+L 0x42BE escribe_byte    A en la VRAM, en DE
+L 0x42C6 copia_a_vram    BC bytes de HL a la VRAM, en DE
+L 0x42C9 copia_seguida    Lo mismo, donde se quedo la direccion
+L 0x42D2 copia_seguida_1    Un byte y una espera de push y pop para el VDP
+L 0x42DE copia_corta    B bytes de HL a la VRAM, en DE
+L 0x42E1 copia_corta_seguida    B bytes, donde se quedo la direccion
+L 0x42E3 copia_corta_1    Un byte y su espera
+L 0x42EB llena_vram    BC veces L en la VRAM, desde DE
+L 0x42EE llena_seguido    BC veces L, donde se quedo la direccion
+L 0x42F3 llena_1    Un byte
+L 0x42FC quita_sprites    La tabla de sprites entera con Y = 0xE0: fuera de la pantalla
+L 0x430A borra_pantalla    Los 768 nombres con el caracter 20
+L 0x430C llena_pantalla    Los 768 nombres con el caracter L
+L 0x4318 pinta_bloque    B filas de C caracteres, de HL a la VRAM en DE
+L 0x4321 pinta_bloque_1    Un caracter
+B 0x4332 =====  Los sprites, en cuatro ordenes distintos  =====
+L 0x4332 sube_sprites    Copia la tabla de 0xE100 a la VRAM; cada cuadro empieza por un sitio, para que los que sobran en una linea parpadeen por turnos
+D 0x433F 0x4347 tabla_ordenes  Las cuatro rutinas
+F 0x433F w4
+L 0x4347 orden_0    Del primero al ultimo
+L 0x4356 orden_1    Empieza por el sprite 8 y acaba con los ocho primeros
+L 0x436E orden_2    Empieza por el sprite 18
+L 0x4386 orden_3    Empieza por el sprite 27
+B 0x439E =====  El VDP, esperas y el mando  =====
+L 0x439E pon_vdp    Los ocho registros del VDP
+D 0x43B1 0x43C1 valores_vdp  Ocho parejas (valor, 0x80 + registro): SCREEN 2, nombres en 0x3800, colores en 0x2000, patrones en 0, atributos de sprite en 0x3B00, patrones de sprite en 0x1800; sprites de 16 x 16
+F 0x43B1 2
+L 0x43C1 espera_larga    Una espera de 20 vueltas
+L 0x43C3 espera_b    Una espera de B vueltas
+L 0x43C6 espera_1    Resta de uno en uno desde 0x39DE
+L 0x43C9 espera_2    14814 vueltas
+L 0x43CF apaga_pantalla    Quita el bit 6 del registro 1
+L 0x43D6 enciende_pantalla    Pone el bit 6 del registro 1
+L 0x43DB guarda_r1    Lo guarda y lo manda
+L 0x43E4 lee_mando    Cursores, ESPACIO y GRAPH del teclado mas el mando del puerto 1, todo en 0xE002
+L 0x43F2 mira_abajo    Bit 1: abajo
+L 0x43F9 mira_izquierda    Bit 2: izquierda
+L 0x4400 mira_derecha    Bit 3: derecha
+L 0x4407 mira_mando    El registro 14 del PSG, con el puerto 1 elegido
+L 0x4423 mira_graph    Fila 6 del teclado
+L 0x442F mira_stop    Fila 7 del teclado
+L 0x4454 guarda_mando    Lo pulsado, y lo recien pulsado en 0xE003
+B 0x4460 =====  Estado 0: el rotulo de Sega  =====
+L 0x4460 estado_rotulo    Pinta SEGA y le corren los colores 136 cuadros
+L 0x4476 rotulo_acaba    Al menu
+L 0x447A rotulo_monta    Letras, dibujo de SEGA y pantalla
+L 0x44BB corre_colores    Cada cuadro, un paso mas en la tira de colores
+L 0x44CD pinta_colores    Tres filas de caracteres, cada una ocho colores mas alla
+L 0x44EB colores_fila    Los mismos ocho colores en los ocho caracteres de una fila
+L 0x44F0 colores_caracter    Un caracter
+D 0x44FC 0x4514 nombres_sega  Tres filas de ocho caracteres
+F 0x44FC 8
+D 0x4514 0x4544 colores_sega  Tira de 24 colores, dos veces: azul oscuro, azul, celeste y blanco
+F 0x4514 24
+D 0x4544 0x4604 dibujos_sega  SEGA y la marca registrada, 24 caracteres
+F 0x4544 8
+B 0x4604 =====  Cuentas y las fichas de los objetos  =====
+L 0x4604 multiplica_8    HL = L x E
+L 0x460A multiplica_8_1    Corre el resultado
+L 0x460E multiplica_8_2    Siguiente bit
+L 0x4611 multiplica_24    A:HL = A x DE
+L 0x4616 multiplica_24_1    Corre el resultado
+L 0x461D multiplica_24_2    Siguiente bit
+L 0x4620 mueve_x    Mueve la ficha de lado, segun los bits 2 y 3 de 0xE021, y la anima
+L 0x4630 mueve_y    Mueve la ficha arriba o abajo, segun los bits 0 y 1, y la anima
+L 0x463E anima_y_limpia    Anima y deja 0xE021 a cero
+L 0x4646 sube_y    Y menos lo que diga 0xE024
+L 0x465A baja_y    Y mas lo que diga 0xE024
+L 0x4669 quita_objeto    Deja la ficha libre y sus sprites fuera de la pantalla
+L 0x467C quita_objeto_1    Vacia la ficha
+L 0x46A9 quita_objeto_2    Un sprite fuera
+L 0x46AF guarda_y    La Y nueva
+L 0x46B5 pon_lineas    Escribe la Y de cada sprite de la figura
+L 0x46DE pon_lineas_1    Un sprite: su desplazamiento mas la Y
+L 0x46E7 pon_lineas_2    Al siguiente sprite
+L 0x46F0 resta_x    X menos lo que diga 0xE022
+L 0x46FF suma_x    X mas lo que diga 0xE022
+L 0x4709 guarda_x    La X nueva; si se sale, el objeto se quita
+L 0x4712 pon_columnas    Escribe la X de cada sprite de la figura
+L 0x4740 pon_columnas_1    Un sprite
+L 0x474C anima    Segun el modo de la ficha: adelante, atras o repintar una vez
+L 0x4755 salta_tabla    Salta a la rutina numero A de la tabla HL
+L 0x475F estrena_figura    Marca la ficha en uso y le pone la figura HL
+L 0x4763 pon_figura    La figura HL: cuantos sprites, cuantos pasos y los datos
+L 0x4777 repinta_figura    Lineas, columnas y dibujos
+L 0x4780 anima_atras    Al paso de antes
+L 0x478E anima_adelante    Al paso siguiente
+L 0x4799 guarda_paso    El paso nuevo
+L 0x479E repinta_una_vez    Solo esta vez
+L 0x47A2 pon_dibujos    Escribe el dibujo y el color de cada sprite
+L 0x47D0 pon_dibujos_1    Dibujo
+L 0x47DE toca_animar    Z si toca cambiar de paso; en A, el que hay
+D 0x47EC 0x47F2 tabla_anima  Adelante, atras y repintar una vez
+F 0x47EC w3
+B 0x47F2 =====  Estado 1: el menu  =====
+L 0x47F2 estado_menu    El titulo, el nivel y la mejor puntuacion
+L 0x4872 menu_cuadro    Un cuadro del menu
+L 0x4899 empieza_partida    Pone a cero los puntos y salta al estado 3
+L 0x48B8 cambia_nivel    Con arriba o abajo; tras cada cambio hacen falta 24 cuadros mas con la tecla apretada, aunque se suelte entre medias
+L 0x48D6 nivel_abajo    Uno menos
+L 0x48DB nivel_guarda    El que queda
+L 0x48DC nivel_guarda_1    Con el bit 7: hay que repintarlo
+L 0x48E2 repinta_nivel    Si ha cambiado, escribe la cifra
+L 0x48EA escribe_nivel    La cifra del nivel, de 1 a 3
+D 0x48F3 0x48FA valores_partida  Puntos a cero (3 bytes), estado 3, 1, etapa 1 y 0
+D 0x48FA 0x4919 lista_textos_menu  Seis textos: donde, cuantas letras y cuales
+F 0x48FA 1,w1,1,w1,w1,1,w1,w1,1,w1,w1,1,w1,w1,1,w1,w1,1,w1
+D 0x4919 0x496C textos_menu  "PUSH SPACE KEY", "LEVEL", "HI-SCORE", "ORIGINAL GAME (c) SEGA 1985", "REPROGRAMMED GAME (c) SEGA 1985"; el caracter "!" es el espacio y 5B a 5F, (c) SEGA dibujado
+F 0x4919 14,5,8,25,29,2
+D 0x496C 0x4B4C dibujos_titulo  El rotulo HANG-ON del menu: 60 caracteres, 90 a CB
+F 0x496C 8
+D 0x4B4C 0x4BEC nombres_titulo  Ocho filas de veinte caracteres
+F 0x4B4C 20
+B 0x4BEC =====  Estado 3: la partida  =====
+L 0x4BEC estado_partida    La primera vez monta la pantalla; despues, un cuadro de carretera
+L 0x4BF7 partida_cuadro    La curva, los bordes y el tramo siguiente
+L 0x4C0A partida_entra    Estado 3 recien puesto
+L 0x4C0C monta_partida    Pantalla, dibujos, moto, semaforos y marcador
+L 0x4C4F reparte_sprites    Uno por ficha
+D 0x4CD7 0x4CDD reparto_sprites  Primer sprite de cada ficha, por cuatro: jugador, tres rivales y dos objetos del borde
+F 0x4CD7 6
+D 0x4CDD 0x4CF7 lista_marcador  Cinco textos: donde, cuantos caracteres y cuales
+F 0x4CDD 1,w1,1,w1,w1,1,w1,w1,1,w1,w1,1,w1,w1,1,w1
+D 0x4CF7 0x4D26 textos_marcador  "SCORE", "0" y TIME dibujado, "COURSE", "SPEED", "000", km/h dibujado y "LEFT 2.00"
+F 0x4CF7 5,8,6,5,23
+B 0x4D26 =====  Los objetos: la moto, los rivales y los del borde  =====
+L 0x4D26 mueve_objetos    Las seis fichas de 0xE220, cada una con la rutina de su tipo
+L 0x4D3B mueve_objetos_1    La siguiente
+D 0x4D43 0x4D81 tabla_tipos  1 a 8, motos rivales; 9 a 10 y 19 a 1D, nada; 11 a 18, objetos del borde; 1E, el jugador; 1F, el jugador al estrellarse
+F 0x4D43 w8
+B 0x4D81 =====  El jugador: marchas, velocidad, curvas y derrapes  =====
+L 0x4D81 jugador    Tipo 1E: la moto
+L 0x4DBA jugador_cuadro    Un cuadro de la moto
+L 0x4DDE jugador_tope    La moto apenas se mueve en la pantalla: tope a cada lado
+L 0x4DEF jugador_quieto    Ya no se mueve
+L 0x4DF1 jugador_mueve    Apunta el movimiento y repinta la figura
+D 0x4E04 0x4E92 figura_jugador  La moto del jugador: 5 sprites y 7 posturas (derrape, muy tumbada, tumbada, recta, tumbada, muy tumbada, derrape); por postura, cinco Y, cinco X y cinco parejas de dibujo y color
+F 0x4E04 2,20
+B 0x4E92 =====  El choque  =====
+L 0x4E92 estrellado    Tipo 1F: explosion en cinco fases
+L 0x4EAA fase_choque    Prepara la fase siguiente
+L 0x4ECC fase_choque_1    Sube los dibujos y elige la figura
+L 0x4EE9 estrellado_cuadro    La moto se frena sola, 8 km/h por cuadro
+L 0x4EFD estrellado_1    La carretera sigue corriendo mientras
+L 0x4F0B estrellado_2    Espera a que acabe la fase
+D 0x4F28 0x4F32 figura_choque_1  Fase 0: el estallido, dos sprites
+F 0x4F28 2,2,2,4
+D 0x4F32 0x4F44 figura_choque_2  Fases 1 y 3: la bola, cuatro sprites
+F 0x4F32 2,4,4,8
+D 0x4F44 0x4F66 figura_choque_3  Fases 2 y 4: la llamarada, ocho sprites
+F 0x4F44 2,8,8,16
+D 0x4F23 0x4F28 restos_4f23  Cinco bytes que no lee nadie
+B 0x4F66 =====  Los mandos del jugador  =====
+L 0x4F66 conduce    Lee los mandos y calcula la velocidad, la postura y el movimiento lateral
+L 0x4F86 conduce_1    Cambio de marcha recien hecho?
+L 0x4F95 acelera    Segun la marcha: tope de velocidad y tabla de aceleracion
+L 0x4FAE marcha_corta    Corta: 180 mas alla
+L 0x4FB4 acelera_1    Compara con el tope
+L 0x4FDF pierde    Resta BC a la velocidad, que lleva 8 bits de fraccion
+L 0x4FF0 parado    Por debajo de cero, cero
+L 0x4FFE frena    Con el freno, 0,8 km/h menos por cuadro
+L 0x5019 tono_motor    La nota del motor sale de la velocidad y la marcha
+L 0x502E tono_corta    Corta: hasta 192 km/h
+L 0x5035 tono_media    Media: hasta 284
+L 0x503A tono_1    Por encima, la nota mas alta
+L 0x5042 tono_2    De la tabla de esa marcha
+L 0x5044 tono_guarda    La nota que persigue el motor
+L 0x5047 cambia_marcha    Arriba reduce y abajo sube
+L 0x5063 marcha_mas    Abajo
+L 0x506B marcha_guarda    La marcha nueva
+L 0x5072 mide_curva    Pasa la curvatura a una clase: 0 recta; 1 a 3, a la izquierda, de fuerte a floja; 4 a 6, a la derecha, de floja a fuerte
+L 0x509D mide_curva_menos    El otro lado
+L 0x50BA conduce_2    Con la clase de curva, los mandos de lado
+L 0x50F3 conduce_3    Curva a la izquierda: mira si la moto esta tumbada hacia ella
+L 0x50FB conduce_4    Se frena la deriva a la mitad si va tumbada al lado bueno
+L 0x5121 conduce_5    Deprisa y tumbada al otro lado
+L 0x5124 conduce_6    A medio tumbar
+L 0x5131 endereza    Sin izquierda ni derecha, la moto se pone recta poco a poco
+L 0x5147 endereza_1    Un paso hacia la postura 3, que es la recta
+L 0x515F endereza_2    La postura nueva
+L 0x5162 deriva    La curva empuja la moto hacia fuera, mas cuanto mas deprisa
+L 0x5181 deriva_1    A la mitad si va bien tumbada
+L 0x518B deriva_2    Se suma a lo que se mueve de lado
+L 0x51C1 deriva_otro_lado    Lo mismo en las clases 1 y 2
+L 0x51DA deriva_otro_lado_1    A la mitad si va bien tumbada
+L 0x51E4 deriva_otro_lado_2    Con el signo cambiado
+L 0x51F3 mueve_lateral    Suma el movimiento a la posicion en la carretera, de 0 a 168
+L 0x5209 lateral_cero    El otro tope
+L 0x520C lateral_guarda    Donde esta la moto
+L 0x520F mira_tierra    Fuera de la carretera?
+L 0x521E en_tierra    Frena mas cuanto mas larga es la marcha
+L 0x5232 en_tierra_1    Resta y no baja de cero
+L 0x5251 tiembla    La moto da botes
+L 0x5266 tiembla_1    El tiempo entre bote y bote, segun la velocidad
+L 0x5283 tiembla_2    Cuenta
+L 0x5289 tiembla_3    Guarda la cuenta
+L 0x528C mira_derrape    En una curva cerrada, demasiado deprisa y torciendo mas, la moto derrapa
+L 0x52B1 mira_derrape_1    Va mas deprisa?
+L 0x52D1 mira_derrape_2    En las otras curvas, a la izquierda
+L 0x52DE pon_tocable    El hueco que ocupa la moto para los choques, segun la postura
+L 0x5305 izquierda    Tuerce a la izquierda
+L 0x531C izquierda_1    Se tumba
+L 0x532C izquierda_2    Postura 2, y 1 si se tumba del todo
+L 0x5333 izquierda_3    Cuanto se mueve de lado
+L 0x534C izquierda_4    En una curva a la derecha: se va hacia fuera
+L 0x5364 izquierda_5    Despacio se tuerce menos
+L 0x538C izquierda_6    Guarda el movimiento
+L 0x539A derecha    Tuerce a la derecha: lo mismo, del reves
+L 0x53B3 derecha_1    Se tumba
+L 0x53C3 derecha_2    Postura 4, y 5 si se tumba del todo
+L 0x53CA derecha_3    Cuanto se mueve de lado
+L 0x53E4 derecha_4    En una curva a la izquierda, se va hacia fuera
+L 0x53FB derecha_5    Despacio se tuerce menos
+L 0x5423 derecha_6    Con el signo cambiado
+B 0x5438 =====  Vuelta a la carretera, meta y derrape  =====
+L 0x5438 vuelve    Tras estrellarse: la moto se va sola al centro, una columna por cuadro
+L 0x5445 vuelve_1    54 es el centro
+L 0x5450 vuelve_2    Un paso
+L 0x5455 vuelve_3    Ya esta: en corta, sin curva y otra vez en marcha
+L 0x546E conduce_meta    En la meta la moto va recta al centro de la pantalla y frena
+L 0x547D conduce_meta_1    Un paso
+L 0x5482 conduce_meta_2    2 km/h menos por cuadro
+L 0x548E conduce_meta_3    La velocidad nueva
+L 0x5492 derrapa    Derrape: pierde 0,2 km/h por cuadro y no obedece
+L 0x54B8 derrapa_1    Postura del derrape: 0 o 6
+L 0x54C4 derrapa_2    Va y viene entre muy tumbada y derrapando
+L 0x54E2 derrapa_3    Cuenta 15 cuadros
+L 0x5502 derrapa_4    Aun va demasiado deprisa: otros 15
+L 0x550B derrapa_5    Recupera el mando
+L 0x5519 derrapa_6    La cuenta
+D 0x551F 0x552D tocable_jugador  Por postura: donde empieza y cuanto ocupa a lo ancho
+F 0x551F 2
+D 0x552D 0x5533 valores_moto  Valores de fabrica de 0xE233 a 0xE238
+D 0x5533 0x565F aceleracion  256 avos de km/h que gana por cuadro a cada velocidad, de 0 a 300 en larga; el 300 es el primer byte de la tabla siguiente; la media empieza en 0x558D y la corta en 0x55E7
+F 0x5533 16
+D 0x565F 0x56BE tono_en_corta  Nota del motor por cada 2 km/h, en corta
+F 0x565F 16
+D 0x56BE 0x574A tono_en_media  En media
+F 0x56BE 16
+D 0x574A 0x57E1 tono_en_larga  En larga
+F 0x574A 16
+B 0x57E1 =====  Listas de pantalla  =====
+L 0x57E1 lee_ficha    Direccion de VRAM, cuantos y un byte mas de una lista
+L 0x57EA pinta_lista    Lista de textos: cuantos, y por cada uno donde, cuantos caracteres y cuales
+L 0x57EB pinta_lista_1    Uno
+L 0x57FB sube_lista    Lista de subidas largas: donde, cuantos bytes y cuales
+L 0x57FC sube_lista_1    Una
+B 0x5813 =====  Estado 2: la muestra  =====
+L 0x5813 estado_muestra    Una partida que se juega sola
+L 0x584A muestra_entra    Elige los botones del nivel puesto
+L 0x588D boton_muestra    Pone en 0xE002 el boton que toca de la lista
+L 0x589A boton_muestra_1    Cuantos cuadros quedan de este paso
+L 0x58AE boton_muestra_2    Pareja siguiente: cuadros y botones
+L 0x58BA boton_muestra_3    Guarda lo que queda
+L 0x58C2 boton_muestra_4    Vuelta
+D 0x58C3 0x5934 botones_muestra_1  Nivel 1: parejas de cuadros y botones; un cero acaba
+F 0x58C3 16
+D 0x5934 0x59A6 botones_muestra_2  Nivel 2
+F 0x5934 1,16
+D 0x59A6 0x5A19 botones_muestra_3  Nivel 3
+F 0x59A6 1,16
+B 0x5A19 =====  La carretera: corre copiada en 0xEC7E  =====
+L 0x5A19 pinta_bordes    Vuelve a pintar los dos bordes de la carretera, linea a linea, de la 112 a la 191
+L 0x5A47 borde_izquierdo    Una linea: borra el borde viejo y pinta el nuevo
+L 0x5A69 borde_izquierdo_1    Direccion del dibujo: en estas filas el nombre es su propio sitio, asi que son un mapa de bits
+L 0x5A9F borde_izquierdo_2    La columna nueva: la recta mas lo que dobla la curva en esa linea
+L 0x5AC1 borde_izquierdo_3    Apunta que esta fuera
+L 0x5AC3 borde_izquierdo_4    Guarda la columna y pinta
+L 0x5AE7 borde_izquierdo_5    Direccion del dibujo nuevo
+L 0x5B13 borde_izquierdo_6    El octeto del borde
+L 0x5B38 borde_izquierdo_7    El color de este: raya del borde sobre tierra
+L 0x5B4E borde_izquierdo_8    El octeto siguiente: raya sobre asfalto
+L 0x5B7B borde_izquierdo_9    Y el de mas alla, asfalto liso
+L 0x5B94 borde_izquierdo_10    Linea siguiente
+L 0x5BA7 borde_derecho    Lo mismo a la derecha, con los colores al reves
+L 0x5BC9 borde_derecho_1    Direccion del dibujo viejo
+L 0x5BFF borde_derecho_2    La columna nueva
+L 0x5C21 borde_derecho_3    Fuera de la pantalla
+L 0x5C23 borde_derecho_4    Guarda la columna y pinta
+L 0x5C47 borde_derecho_5    Direccion del dibujo nuevo
+L 0x5C73 borde_derecho_6    El octeto del borde
+L 0x5C98 borde_derecho_7    Raya sobre asfalto
+L 0x5CAE borde_derecho_8    El octeto siguiente: raya sobre tierra
+L 0x5CDB borde_derecho_9    Y el de mas alla, tierra lisa
+L 0x5CF4 borde_derecho_10    Linea siguiente
+D 0x5CFF 0x5D0F bordes  Los dos octetos de una raya de ocho pixeles, segun el pixel en que empieza
+F 0x5CFF 2
+D 0x5D0F 0x5D17 tabla_rayas  Las cuatro fases de las rayas del borde
+F 0x5D0F w4
+L 0x5D17 nombra_carretera    Las filas 14 a 23 con los caracteres C0 a FF y 00 a FF: cada uno en su sitio, para dibujar por pixeles
+L 0x5D26 nombra_carretera_1    El siguiente
+L 0x5D33 bordes_rectos    La carretera, recta
+L 0x5D3F colorea_carretera    Tierra, asfalto y tierra en cada linea de las filas 14 a 23
+L 0x5D4A colorea_carretera_1    Un tramo: cuantos octetos y de cual de los dos colores
+D 0x5D60 0x5DB4 tramos_carretera  Parejas: octetos y de donde sale el color (0xE028 tierra, 0xE027 asfalto); la carretera se ensancha hacia abajo
+F 0x5D60 w2
+D 0x5DB4 0x5EF4 rayas  Cuatro fases de 80 lineas: 0x80 rojo y 0xF0 blanco; las rayas se alargan hacia abajo
+F 0x5DB4 16
+D 0x5EF4 0x5F94 bordes_en_recta  Columna del borde izquierdo y del derecho en las lineas 112 a 191 de una recta
+F 0x5EF4 16
+B 0x5F94 =====  Los tramos del recorrido: rectas, curvas y eses  =====
+L 0x5F94 avanza_tramo    La rutina del tramo en que esta la carretera
+D 0x5FA3 0x608B tabla_tramos  Por clase de tramo, 01 a 74: recta y curva sostenida (608B, 60A2), entrar en curva (60C9), salir de ella (617C), eses (6225, 62CE, 6388) y nada (6EE2)
+F 0x5FA3 w8
+L 0x608B tramo_recto    La primera vez endereza la carretera
+L 0x60A2 tramo_seguido    La carretera sigue como esta hasta que pasan las unidades del tramo
+L 0x60B8 avanza    Suma lo corrido; Z si no ha cambiado la linea. Se llama una vez por pasada del bucle principal, no por cuadro: con muchos objetos en pantalla la carretera avanza menos a la misma velocidad
+L 0x60C9 tramo_entra    Entra en una curva: la dobladura baja desde el horizonte
+L 0x60E6 tramo_entra_1    La forma de la curva
+L 0x6107 tramo_entra_2    A la derecha
+L 0x610E tramo_entra_3    A la izquierda: con el signo cambiado
+L 0x611D tramo_entra_4    Una linea
+L 0x6126 tramo_acaba    Se queda en 80, y lo que sobra pasa al siguiente
+L 0x6130 curva_mas    La curvatura crece en cada linea avanzada
+L 0x6151 curva_menos    Hacia la izquierda, resta
+D 0x6164 0x6170 formas_entrada  Tres anchuras de curva, dos palabras cada una; la primera apunta a 0x617C, que es codigo: esa curva no esta
+F 0x6164 w2
+D 0x6170 0x617C paso_curvatura  Cuanto cambia la curvatura por linea al entrar: 4, 8, 12, 17, 21, 25 y los mismos en negativo
+F 0x6170 6
+L 0x617C tramo_sale    Sale de una curva: la recta baja desde el horizonte
+L 0x61C7 tramo_sale_1    De esa linea hacia arriba, una linea inclinada
+L 0x61CF tramo_sale_2    Una linea
+L 0x61D9 curva_vuelve    La curvatura baja en cada linea avanzada
+L 0x61FA curva_vuelve_1    Si era a la derecha, resta
+D 0x620D 0x6219 paso_vuelta  Los mismos pasos, al salir
+F 0x620D 6
+D 0x6219 0x6225 formas_salida  Pendientes de salida; la primera palabra de cada pareja apunta a codigo: no esta
+F 0x6219 w2
+L 0x6225 ese_1    Ese de la clase que no tiene tabla: ningun recorrido la usa
+L 0x6242 suma_tira    B desplazamientos: suma los de HL a los de DE
+L 0x624A resta_tira    Lo mismo, restando
+L 0x6252 ese_curvatura    La curvatura de la ese cambia en cada linea
+L 0x6273 ese_curvatura_1    El otro
+D 0x6286 0x6298 paso_ese  Cuanto cambia por linea, por clase de ese
+F 0x6286 9
+D 0x6298 0x62CE formas_ese  Tres formas; 0x62CC es codigo: la primera no esta
+F 0x6298 w3
+L 0x62CE ese_2    Una ese: de una curva a la contraria
+L 0x62EB ese_2_1    Avanza
+L 0x631D ese_2_2    La curva vieja se deshace desde el horizonte
+L 0x6325 ese_2_3    Una linea
+D 0x6360 0x6388 tiras_ese_2  Veinte tiras, cada una cuatro lineas mas larga
+F 0x6360 w10
+L 0x6388 ese_3    Lo mismo con curvas mas cerradas
+L 0x63A5 ese_3_1    Avanza
+L 0x63D7 ese_3_2    La curva vieja se deshace desde el horizonte
+L 0x63DF ese_3_3    Una linea
+D 0x641A 0x6442 tiras_ese_3  Veinte tiras
+F 0x641A w10
+D 0x6442 0x64E2 forma_media  Lo que se desplaza la carretera en cada linea en una curva media: 80 lineas desde el horizonte y 80 ceros
+F 0x6442 16
+D 0x64E2 0x6582 forma_cerrada  En una curva cerrada
+F 0x64E2 16
+D 0x6582 0x6622 forma_muy_cerrada  Y en una muy cerrada
+F 0x6582 16
+D 0x6622 0x66C2 pendiente_media  Al salir: pendiente de la linea, por la linea en que esta el cambio
+F 0x6622 w8
+D 0x66C2 0x6762 pendiente_cerrada  Lo mismo en la cerrada
+F 0x66C2 w8
+D 0x6762 0x6802 pendiente_muy_cerrada  Y en la muy cerrada
+F 0x6762 w8
+D 0x6802 0x6B72 desplazamientos_ese_2  Las veinte tiras de 0x6360, de 8 a 80 lineas
+F 0x6802 8
+D 0x6B72 0x6EE2 desplazamientos_ese_3  Las veinte de 0x641A
+F 0x6B72 8
+L 0x6EE2 tramo_siguiente    Si se ha acabado el tramo, lee el siguiente del recorrido
+L 0x6F01 tramo_lee    El tramo numero 0xE02A
+L 0x6F13 tramo_nuevo    El tramo, y cuanto dura si es recto o sostenido
+L 0x6F1F tramo_nuevo_1    Las clases 0E a 5F duran siempre lo mismo
+L 0x6F23 tramo_largo    Lee las unidades
+L 0x6F2A tramo_pon    Lo deja en marcha
+L 0x6F66 tramo_cartel_1    60 a 63
+L 0x6F6C tramo_cartel_2    64 a 67
+D 0x6F72 0x705C curvatura_inicial  Por clase de tramo, de 0 a 74, con signo: positiva a la derecha
+F 0x6F72 w8
+B 0x705C =====  Puntos y marcador  =====
+L 0x705C suma_puntos    Suma a los puntos el premio L
+L 0x7072 suma_puntos_1    Un byte
+L 0x7090 mira_record    Si los puntos superan la mejor puntuacion, se la quedan
+L 0x709A mira_record_1    Un byte
+D 0x70AD 0x70BF premios  Seis premios en BCD, byte bajo primero: 1, 2, 3, 4, 5 y 100; el marcador lleva un 0 fijo detras
+F 0x70AD 3
+L 0x70BF refresca_puntos    Corre en 0xEC45: repinta los puntos si han cambiado
+L 0x70C7 pinta_puntos    Corre en 0xEC4D
+L 0x70CD pinta_bcd    Corre en 0xEC53: tres bytes BCD desde HL hacia abajo, sin ceros a la izquierda
+L 0x70D4 pinta_bcd_1    Un byte, dos cifras
+L 0x70D8 pinta_bcd_2    Una cifra
+L 0x70E7 pinta_bcd_3    Ya han empezado las cifras
+L 0x70E9 pinta_bcd_4    La escribe
+L 0x70F8 pinta_velocidad    La velocidad, tres cifras, sacadas restando
+L 0x710B pinta_velocidad_1    Resta cientos
+L 0x711C pinta_velocidad_2    Resta dieces
+L 0x7128 pinta_cifra    B en caracter
+L 0x712E pinta_tiempo    Descuenta el tiempo y lo pinta en grande
+L 0x7161 pinta_tiempo_1    Bit 2: sin tiempo y rodando
+L 0x7167 pinta_tiempo_2    Decenas y unidades
+L 0x716C pinta_tiempo_3    Resta dieces
+L 0x717C cifra_grande    Una cifra de dos caracteres de alto
+D 0x7199 0x71AD cifras_grandes  Arriba y abajo de cada cifra
+F 0x7199 2
+L 0x71AD pinta_marcha    El cambio, dos caracteres, solo si ha cambiado
+D 0x71CD 0x71D3 dibujos_marcha  Arriba y abajo: corta, media y larga
+F 0x71CD 2
+L 0x71D3 pinta_distancia    Los kilometros que faltan, con su punto
+L 0x71F3 descuenta_distancia    Cada 512 de avance, una centesima menos y unos puntos mas
+L 0x7220 descuenta_1    Resta B centesimas en BCD
+L 0x7236 premio_velocidad    Los puntos, segun la velocidad
+L 0x724F premio_velocidad_1    Mas despacio
+B 0x725C =====  Los semaforos de la salida  =====
+L 0x725C pon_semaforos    Dibuja los dos semaforos en el mapa de bits de la carretera y prepara la salida
+L 0x72A4 mira_semaforos    La cuenta de la salida
+L 0x72DA pinta_tira    C filas de B octetos; de una a otra hay 256
+L 0x72E2 pinta_tira_1    Un octeto
+L 0x72F5 quita_semaforos    Fuera: ya se corre
+L 0x731F borra_tira    C filas de B octetos con L
+L 0x7328 borra_tira_1    Un octeto
+L 0x7334 borra_tira_2    Otra fila
+D 0x7339 0x7348 pasos_semaforo  Tres pasos de cinco bytes: filas, a que sitio de la VRAM y que colores; se usan del ultimo al primero
+F 0x7339 1,w2
+D 0x7348 0x73C0 dibujo_semaforo  Cinco filas de 24 octetos
+F 0x7348 24
+D 0x73C0 0x7458 colores_semaforo  Cinco filas de 24 colores con el semaforo apagado y cuatro de ocho para lo que cambia: apagada, roja, apagada y azul
+F 0x73C0 24
+B 0x7458 =====  El horizonte se corre en las curvas  =====
+L 0x7458 corre_nubes    Las tres filas del cielo, de lado segun la curva
+L 0x7474 corre_nubes_1    Por ocho
+L 0x7486 corre_nubes_2    La posicion nueva, de 0 a 63 caracteres
+L 0x7491 corre_nubes_3    Desde esa columna, tres filas de 32
+L 0x74A0 pinta_horizonte    B filas de 32 caracteres de un dibujo de 64 que da la vuelta
+L 0x74B5 fila_horizonte    Corre en 0xE800: una fila, dando la vuelta en la columna 64
+L 0x74BD fila_horizonte_1    Un caracter
+D 0x74CD 0x758D nubes  Tres filas de 64 caracteres
+F 0x74CD 16
+L 0x758D corre_fondo    El fondo de la etapa, tres filas, tambien de lado
+L 0x75A3 corre_fondo_1    Solo si hay movimiento
+L 0x75C0 corre_fondo_2    Mas de 150 km/h, un poco mas
+L 0x75D0 corre_fondo_3    Por dieciseis
+L 0x75E8 corre_fondo_4    La posicion nueva
+L 0x75F3 corre_fondo_5    El dibujo de la etapa
+L 0x7614 corre_fondo_6    Entra por la derecha o por la izquierda
+L 0x762A corre_fondo_7    El otro lado
+L 0x762E corre_fondo_8    Empieza a entrar
+L 0x7639 corre_fondo_9    Aun no: el dibujo entero
+L 0x7640 pinta_fondo    Como 0x74A0, con la rutina que deja en blanco lo que aun no ha entrado
+L 0x7655 fila_fondo    Corre en 0xE818: una fila del fondo, sin dar la vuelta mientras cambia
+L 0x7668 fila_fondo_1    El sentido
+L 0x766B fila_fondo_2    Hacia la derecha
+L 0x7671 fila_fondo_3    Un caracter del dibujo
+L 0x7672 fila_fondo_4    Lo escribe
+L 0x7684 fila_fondo_5    Pasada la columna 64 no hay nada
+L 0x7694 fila_fondo_6    Marcas del cambio
+L 0x769D fila_fondo_7    El blanco es el caracter 0, y de noche el 61
+L 0x76AA fila_fondo_8    Todo en blanco
+L 0x76AE fila_fondo_9    Hacia la izquierda
+L 0x76BA fila_fondo_10    Lo que falta por entrar, en blanco
+L 0x76D5 fila_fondo_11    Un blanco
+L 0x76ED fila_fondo_12    Y luego el dibujo
+L 0x76EE fila_fondo_13    La vuelta en la columna 64
+L 0x76F5 fila_fondo_14    Un caracter
+B 0x76FD =====  Las motos rivales  =====
+L 0x76FD rival_1    Tipo 1: sale del horizonte y va pegada al borde izquierdo
+L 0x771B rival_1_cuadro    Un cuadro
+D 0x7754 0x77D4 figuras_rival_lejos  La moto rival vista de lejos, en cuatro tamanos: sprites, un paso, y por postura sus Y, sus X y sus dibujos
+F 0x7754 2,8,8,8,2,8,8,8,2,8,8,8,2,16
+D 0x77D4 0x7812 figura_rival_cerca  Y de cerca, cinco sprites
+F 0x77D4 2,20
+L 0x7812 rival_2    Tipo 2: sale del horizonte y va pegada al borde derecho
+L 0x7830 rival_2_cuadro    Un cuadro
+L 0x7847 rival_2_mueve    Alejarse o acercarse
+L 0x786C rival_3    Tipo 3: sale del horizonte junto al borde izquierdo y se cruza a la derecha
+L 0x788A rival_3_cuadro    Un cuadro
+L 0x789E rival_3_mueve    Alejarse o acercarse
+L 0x78C3 rival_4    Tipo 4: aparece por detras, a la izquierda, y no se cruza
+L 0x78DF rival_4_cuadro    Un cuadro
+L 0x78F3 rival_4_mueve    Alejarse o acercarse
+L 0x7918 rival_5    Tipo 5: aparece por detras, a la derecha, y no se cruza
+L 0x7934 rival_5_cuadro    Un cuadro
+L 0x794B rival_5_mueve    Alejarse o acercarse
+L 0x7970 rival_6    Tipo 6: por detras, a la izquierda, y se cruza
+L 0x798C rival_6_cuadro    Un cuadro
+L 0x79A0 rival_6_mueve    Alejarse o acercarse
+L 0x79C5 rival_7    Tipo 7: sale del horizonte junto al borde derecho y se cruza a la izquierda
+L 0x79E3 rival_7_cuadro    Un cuadro
+L 0x79F7 rival_7_mueve    Alejarse o acercarse
+L 0x7A1C rival_8    Tipo 8: por detras, a la derecha, y se cruza
+L 0x7A38 rival_8_cuadro    Un cuadro
+L 0x7A4C rival_8_mueve    Alejarse o acercarse
+L 0x7A71 junto_izquierdo    Columna del borde izquierdo en el horizonte, mas 4
+L 0x7A78 junto_derecho    Columna del borde derecho en el horizonte, menos 6
+L 0x7A7F paso_de_frente    Cuanto se mueve una de las que salen del horizonte
+L 0x7A9F paso_de_frente_1    Se acerca
+L 0x7AA7 paso_de_atras    Lo mismo para las que aparecen por detras
+L 0x7AC7 paso_de_atras_1    Se aleja
+L 0x7ACF ruido_al_cruzarse    Suena al entrar y al salir de la franja en que los dos van a la par
+L 0x7ADE ruido_al_cruzarse_1    Ha cambiado?
+L 0x7AED ruido_al_cruzarse_2    Que suene
+L 0x7AF4 rapidez_rival    Lineas por cuadro (con 8 bits de fraccion), segun lo cerca que esta
+L 0x7B14 rapidez_rival_1    Hasta la linea 108
+L 0x7B1D rapidez_rival_2    Hasta la 121
+L 0x7B26 rapidez_rival_3    Hasta la 134
+L 0x7B2F rapidez_rival_4    Hasta la 147
+L 0x7B38 rapidez_rival_5    Hasta la 160
+L 0x7B41 ventaja    La diferencia de velocidad con los rivales, de 1 a 5; el bit 7 de 0xE250 dice quien gana
+L 0x7B5F ventaja_4    Hasta 47 km/h
+L 0x7B66 ventaja_3    Hasta 95
+L 0x7B6D ventaja_2    Hasta 143
+L 0x7B74 ventaja_1    Hasta 175
+L 0x7B77 ventaja_mas_1    De 176 a 247 se les gana despacio
+L 0x7B7E ventaja_mas_2    De 248 a 287
+L 0x7B85 ventaja_mas_3    Desde 288
+L 0x7B88 pon_tamano    Cambia la figura cuando el objeto pasa a otra franja de lineas
+L 0x7B95 pon_tamano_1    En que franja esta
+L 0x7B9C pon_tamano_2    Moto u objeto del borde?
+L 0x7BCF pon_tamano_3    El ultimo
+D 0x7BD3 0x7BDD tabla_tamanos_rival  Las cinco figuras de una moto rival
+F 0x7BD3 w5
+D 0x7BDD 0x7BE1 franjas  Lineas en que cambia el tamano: 100, 114, 125 y 140
+F 0x7BDD 4
+L 0x7BE1 tamano_borde    Objetos del borde: la figura depende del tipo y de la etapa
+L 0x7BFF tamano_paisaje    Por tamano y, dentro, por etapa
+L 0x7C0D tamano_paisaje_4    El de la derecha en la etapa 4
+L 0x7C14 tamano_cartel    Tipos 13 y 14
+L 0x7C1B tamano_cartel_1    Que tamano
+L 0x7C1C tamano_cartel_2    Pone la figura
+L 0x7C22 tamano_cartel_der    Tipos 15 y 16: flecha a la izquierda, puesto a la derecha
+L 0x7C2C tamano_puerta    Tipos 17 y 18: los dos lados del control
+L 0x7C39 tamano_meta    En la etapa 5 es la meta
+D 0x7C3F 0x7C49 tabla_cartel_izq  Cinco tamanos del cartel que se pone a la izquierda: avisa de una curva a la derecha
+F 0x7C3F w5
+D 0x7C49 0x7C53 tabla_cartel_der  Del que se pone a la derecha: avisa de una curva a la izquierda
+F 0x7C49 w5
+D 0x7C53 0x7C5D tabla_control  De los carteles GO! del control
+F 0x7C53 w5
+D 0x7C5D 0x7C67 tabla_meta  De los carteles GOAL
+F 0x7C5D w5
+D 0x7C67 0x7C71 tabla_paisaje_4  De las farolas de la derecha en la etapa 4
+F 0x7C67 w5
+D 0x7C71 0x7CA1 tabla_paisaje  Cuatro punteros, uno por tamano, y en cada tabla la figura de cada etapa
+F 0x7C71 w4,w5
+L 0x7CA1 cerca_izquierda    Desde la linea 176: columnas de lo que va por la izquierda, ya sin mirar el borde
+L 0x7CBD cerca_izquierda_1    Guarda la columna
+L 0x7CC3 cerca_izquierda_2    Objeto del borde: hacia fuera; si se sale, se quita
+L 0x7CCA cerca_izquierda_3    La que se cruza
+L 0x7CD0 separa_cruza_der    Tabla de la tipo 3
+L 0x7CD5 separa_junto    Tabla de las que no se cruzan por la izquierda, y de los objetos
+L 0x7CDA separa_cruza_der_2    Tabla de la tipo 6
+D 0x7CDF 0x7D2F separacion_izquierda  Columnas entre el borde izquierdo y la moto, por linea, de la 96 a la 175
+F 0x7CDF 16
+D 0x7D2F 0x7D4F separacion_cerca  Sigue, de la 176 a la 207
+F 0x7D2F 16
+D 0x7D4F 0x7D6F borde_cerca_izq  Donde estaria el borde izquierdo en esas lineas
+F 0x7D4F 16
+D 0x7D6F 0x7DBF separacion_cruza_3  La que sale del horizonte por la izquierda y se cruza
+F 0x7D6F 16
+D 0x7DBF 0x7E0F separacion_cruza_6  La que viene de atras por la izquierda y se cruza
+F 0x7DBF 16
+L 0x7E0F cerca_derecha    Desde la linea 176, lo que va por la derecha
+L 0x7E2B cerca_derecha_1    Guarda la columna
+L 0x7E31 cerca_derecha_2    Objeto del borde: hacia fuera; si se sale, se quita
+L 0x7E3A cerca_derecha_3    La que se cruza
+L 0x7E40 separa_derecha    Tabla de las que no se cruzan por la derecha
+L 0x7E45 separa_cruza_izq    Tabla de la tipo 7
+L 0x7E4A separa_cruza_izq_2    Tabla de la tipo 8
+D 0x7E4F 0x7E9F separacion_derecha  Columnas entre el borde derecho y la moto, por linea
+F 0x7E4F 16
+D 0x7E9F 0x7EBF separacion_cerca_der  Sigue, de la 176 a la 207
+F 0x7E9F 16
+D 0x7EBF 0x7EDF borde_cerca_der  Donde estaria el borde derecho en esas lineas
+F 0x7EBF 16
+D 0x7EDF 0x7F2F separacion_cruza_7  La que sale del horizonte por la derecha y se cruza
+F 0x7EDF 16
+D 0x7F2F 0x7F7F separacion_cruza_8  La que viene de atras por la derecha y se cruza
+F 0x7F2F 16
+B 0x7F7F =====  Los objetos del borde  =====
+L 0x7F7F rapidez_borde    Lineas por cuadro de lo que esta quieto en el borde
+L 0x7F9F rapidez_borde_1    Hasta la linea 108
+L 0x7FA8 rapidez_borde_2    Hasta la 121
+L 0x7FB1 rapidez_borde_3    Hasta la 134
+L 0x7FBA rapidez_borde_4    Hasta la 147
+L 0x7FC3 rapidez_borde_5    Hasta la 160
+L 0x7FCC escalon_velocidad    De la velocidad, un numero de 0 a 9
+L 0x7FDE escalon_1    De 8 a 15 km/h; desde aqui, siete escalones
+L 0x7FE5 escalon_2    Hasta 95
+L 0x7FEC escalon_3    Hasta 143
+L 0x7FF3 escalon_6    Hasta 199
+L 0x7FFA escalon_7    Hasta 247
+L 0x8001 escalon_8    Hasta 287
+L 0x8008 escalon_9    Desde 288
+L 0x800B giran_ruedas_rival    Cambia los dibujos de las ruedas de las motos rivales
+L 0x801A giran_ruedas_rival_1    De 2 a 5 cuadros
+D 0x8038 0x8040 cuadros_ruedas  Cuadros entre cambio y cambio, por escalon
+F 0x8038 8
+D 0x8040 0x805A lista_ruedas_a  Cinco trozos de dibujo de sprite, de los originales
+F 0x8040 1,w1,1,w1
+D 0x805A 0x8074 lista_ruedas_b  Y los mismos sitios, con los de abajo
+F 0x805A 1,w1,1,w1
+D 0x8074 0x808C dibujos_ruedas_b  Los trozos de rueda girados
+F 0x8074 4,5,5,5,5
+L 0x808C giran_ruedas_jugador    Lo mismo con las del jugador, cada tres cuadros
+D 0x80A6 0x80C5 lista_jugador_a  Seis trozos de la moto del jugador
+F 0x80A6 1,w1,1,w1
+D 0x80C5 0x80E4 lista_jugador_b  Los mismos sitios
+F 0x80C5 1,w1,1,w1
+D 0x80E4 0x80F3 dibujos_jugador_b  Y los trozos cambiados
+F 0x80E4 4,3,3,1,2,2
+L 0x80F3 sube_paisaje    Los dibujos del borde de esta etapa
+D 0x810E 0x8118 tabla_paisajes  De donde salen los de cada etapa
+F 0x810E w5
+L 0x8118 sube_carteles    Los de los carteles de curva
+L 0x8127 sube_puerta    En el control, los de la puerta, o los de la meta
+L 0x813E sube_puerta_1    Etapa 5: la meta
+L 0x8141 sube_puerta_2    En el sitio de los carteles
+L 0x814D saca_rivales    Hasta tres rivales a la vez
+L 0x816F saca_rivales_1    La segunda, cuando la primera ha andado 69 lineas
+L 0x8182 saca_rivales_2    Y la tercera, 101
+L 0x8194 saca_rivales_3    Salen del horizonte
+L 0x81A6 saca_rivales_4    La segunda, a las 10 lineas de la primera
+L 0x81B9 saca_rivales_5    Y la tercera, a las 36
+L 0x81CB rival_por_detras    Un tipo al azar de los que vienen por detras
+D 0x81DB 0x81EB azar_detras  Con el jugador en el centro: 4, 5, 6, 8 o ninguno
+F 0x81DB 16
+L 0x81EB rival_de_frente    Un tipo al azar de los que salen del horizonte
+D 0x81F8 0x8208 azar_frente  1, 2, 3, 7 o ninguno
+F 0x81F8 16
+L 0x8208 lado_contrario    Si el jugador esta a un lado, los rivales vienen por el otro
+L 0x8219 lado_contrario_1    Esta a la izquierda
+D 0x821D 0x822D azar_por_izquierda  Tipos 4 y 6
+F 0x821D 16
+D 0x822D 0x823D azar_por_derecha  Tipos 5 y 8
+F 0x822D 16
+L 0x823D saca_borde    Los objetos del borde: paisaje, carteles o la puerta del control, en dos fichas
+L 0x8259 saca_borde_1    Paisaje a la izquierda
+L 0x8264 saca_borde_2    Y a la derecha
+L 0x8274 saca_borde_3    Carteles
+L 0x82A3 saca_borde_4    El segundo cartel, detras
+L 0x82B3 saca_borde_5    Clases 64 a 67
+L 0x82E2 saca_borde_6    El segundo
+L 0x82F2 saca_borde_7    Tramo 74: la puerta del control
+L 0x831B saca_meta    Ni rivales, y al pasar se acaba el recorrido
+B 0x8329 =====  El paso por el control y la meta  =====
+L 0x8329 pasa_control    Al pasar la puerta: mas tiempo y etapa siguiente
+L 0x8351 pasa_control_1    El tiempo
+D 0x839E 0x83A6 colores_etapa  Asfalto y tierra de las etapas 2 a 5 (el de la 1 lo pone 0x4C8B)
+F 0x839E 2
+L 0x83A6 parpadea_letrero    El nombre de la etapa nueva, tres veces
+L 0x83B8 parpadea_letrero_1    A los 20 cuadros se borra
+L 0x83C4 parpadea_letrero_2    El borrado
+L 0x83D2 pasa_meta    Al pasar la puerta de la ultima etapa, estado 4
+B 0x83E9 =====  El fondo de cada etapa  =====
+L 0x83E9 pon_fondo    El dibujo del horizonte y el cielo
+L 0x8417 pon_noche    192 casillas de cielo al azar
+L 0x841C pon_noche_1    Una de cada ocho lleva estrella
+L 0x8427 pon_noche_2    La escribe
+L 0x8432 pon_noche_3    El caracter 84
+L 0x843D pon_noche_4    La escribe
+L 0x845E azar    Un numero de 0 a 255: el de antes por cinco mas 0x3573
+D 0x8471 0x847B tabla_fondos  Donde esta el fondo de cada etapa
+F 0x8471 w5
+D 0x847B 0x8483 lunas  La luna de la etapa 4 en los recorridos 1 a 8: en el primero no hay y en el octavo esta llena
+F 0x847B 8
+D 0x8483 0x84E3 restos_nubes  Tres filas de nubes de 32 caracteres que nadie lee: trozo de las de 0x74CD
+F 0x8483 16
+L 0x84E3 objeto_nada    Tipos sin nada que hacer
+L 0x84E4 borde_11    Tipo 11: paisaje a la izquierda
+L 0x8506 borde_11_cuadro    Un cuadro
+L 0x8536 borde_12    Tipo 12: paisaje a la derecha
+L 0x8558 borde_12_cuadro    Un cuadro
+L 0x858A borde_13    Tipo 13: cartel a la izquierda
+L 0x85AD borde_13_cuadro    Un cuadro
+L 0x85DD borde_14    Tipo 14: el segundo cartel a la izquierda, el mismo codigo
+L 0x8600 borde_14_cuadro    Un cuadro
+L 0x8630 borde_15    Tipo 15: cartel a la derecha
+L 0x8653 borde_15_cuadro    Un cuadro
+L 0x8685 borde_16    Tipo 16: el segundo a la derecha, el mismo codigo
+L 0x86A8 borde_16_cuadro    Un cuadro
+L 0x86DA borde_17    Tipo 17: lado izquierdo de la puerta
+L 0x86FD borde_17_cuadro    Un cuadro
+L 0x872D borde_18    Tipo 18: lado derecho de la puerta
+L 0x8750 borde_18_cuadro    Un cuadro
+L 0x8782 fuera_izquierda    Columna del borde izquierdo en el horizonte, menos 7
+L 0x8789 fuera_derecha    Columna del borde derecho en el horizonte, mas 4
+B 0x8954 =====  Hacia donde se tumban los rivales  =====
+L 0x8954 tumba_rival    Los rivales se tumban al llegar a la curva
+L 0x897E tumba_rival_1    Salida de curva
+L 0x8996 tumba_rival_2    La postura de cada clase de tramo
+L 0x89A0 tumba_rival_3    De la tabla
+L 0x89A6 tumba_rival_4    Desde la clase 60
+D 0x89B3 0x89F8 posturas  Por clase de tramo: 0 recto, 1 a la izquierda, 2 a la derecha
+F 0x89B3 16
+D 0x89F8 0x8A0D posturas_carteles  Clases 60 a 74
+F 0x89F8 21
+L 0x8A0D tumba_en_ese    Eses de derecha a izquierda, segun por donde va el cambio
+L 0x8A28 tumba_en_ese_1    A la izquierda
+L 0x8A35 tumba_en_ese_2    Aun no ha llegado
+L 0x8A47 tumba_en_ese_3    A la derecha
+L 0x8A54 tumba_en_ese_4    Las de izquierda a derecha
+L 0x8A71 tumba_en_ese_5    A la derecha
+L 0x8A7E tumba_en_ese_6    Aun no ha llegado
+L 0x8A90 tumba_en_ese_7    A la izquierda
+L 0x8A9D cambio_llega    Con acarreo, el cambio de la carretera no ha llegado a la linea del rival
+L 0x8AB5 cambio_llega_1    Con el jugador mas rapido, se recuerda donde lo alcanzo
+L 0x8ACF cambio_llega_2    Lo recordado
+L 0x8AD8 espera_postura    Cuantos cuadros se queda recto, por ventaja
+L 0x8AEF espera_postura_1    Vuelta
+D 0x8AF0 0x8AF5 cuadros_postura  De 10 a 6
+F 0x8AF0 5
+B 0x8AF5 =====  Los choques  =====
+L 0x8AF5 choca_rival    Mira si este rival toca al jugador
+D 0x8B1E 0x8B24 tocable_rival  Por postura: donde empieza y cuanto ocupa
+F 0x8B1E 2
+L 0x8B24 choca_borde    Mira si este objeto del borde toca al jugador
+L 0x8B37 choca_borde_1    El paisaje, segun la etapa
+L 0x8B3A choca_borde_2    Donde empieza y cuanto ocupa
+D 0x8B57 0x8B63 tocable_borde  Etapas 1 a 5 y, el ultimo, los carteles
+F 0x8B57 2
+B 0x8B63 =====  Estado 5: fin de la partida  =====
+L 0x8B63 estado_fin    GAME OVER, la melodia y al rotulo
+L 0x8B7F fin_1    El letrero y la melodia
+L 0x8B87 fin_2    Espera, o un boton
+L 0x8B99 fin_3    La mejor puntuacion, y al rotulo de Sega
+B 0x8BA4 =====  Estado 4: la meta  =====
+L 0x8BA4 estado_meta    CONGRATULATIONS!, los puntos del tiempo que sobra y el recorrido siguiente
+L 0x8BB6 meta_1    La carretera sigue hasta parar la moto
+L 0x8BCE meta_2    Espera a que la moto se pare
+L 0x8BDC meta_3    Medio segundo
+L 0x8BE8 meta_4    Un segundo del reloj
+L 0x8BEB meta_5    Ocho cuadros
+L 0x8C00 meta_6    Dos segundos
+L 0x8C0E meta_7    La moto parada
+L 0x8C1C meta_8    Tres segundos
+L 0x8C47 meta_nivel    Nivel siguiente
+L 0x8C4A meta_primero    Desde el primer recorrido
+L 0x8C4B meta_recorrido    El recorrido nuevo
+B 0x8C87 =====  Los letreros  =====
+L 0x8C87 pinta_letrero    Si 0xE067 pide un letrero, lo escribe
+L 0x8CA6 pinta_letrero_1    Hasta un cero
+D 0x8CAE 0x8CDE tabla_letreros  Doce letreros: donde y que
+F 0x8CAE w2
+D 0x8CDE 0x8CE8 letrero_fin  "GAME OVER"
+F 0x8CDE 10
+D 0x8CE8 0x8CF9 letrero_meta  "CONGRATULATIONS!"
+F 0x8CE8 17
+D 0x8CF9 0x8D13 letrero_siguiente  "CHALLENGE THE NEXT COURSE"
+F 0x8CF9 26
+D 0x8D13 0x8D34 letrero_blanco  Espacios
+F 0x8D13 5,28
+D 0x8D34 0x8D48 letrero_etapa_1  "1st STAGE -CIRCUIT-"
+F 0x8D34 20
+D 0x8D48 0x8D5C letrero_etapa_2  "2nd STAGE -SEASIDE-"
+F 0x8D48 20
+D 0x8D5C 0x8D78 letrero_etapa_3  "3rd STAGE -MONUMENT VALLEY-"
+F 0x8D5C 28
+D 0x8D78 0x8D8F letrero_etapa_4  "4th STAGE -CITY NIGHT-" con las letras de noche
+F 0x8D78 23
+D 0x8D8F 0x8DA4 letrero_etapa_5  "LAST STAGE -CIRCUIT-"
+F 0x8D8F 21
+D 0x8DA4 0x8DC0 letrero_blanco_noche  Cielo de noche
+F 0x8DA4 28
+D 0x8DC0 0x8DCA letrero_fin_noche  "GAME OVER" con las letras de noche
+F 0x8DC0 10
+D 0x8DCA 0x8DCD restos_8dca  Tres bytes que son un "jp 8EEC" al que no llega nadie
+B 0x8DCD =====  El sonido  =====
+L 0x8DCD sonido    Un cuadro de sonido: el de la partida o una melodia suelta
+L 0x8DE0 sonido_partida    Musica, motor y efectos a la vez
+L 0x8DFA sonido_partida_1    Melodia, motor y acompanamiento
+L 0x8E10 pide_efecto    Salta a la rutina que haya en 0xE301
+L 0x8E17 prioridad    C: que efectos en marcha mandan mas; B: la marca de este
+L 0x8E21 prioridad_1    Suena: apunta su marca
+L 0x8E2D efecto_cruce    Un rival entra en la franja: suena, sin fin, hasta que salga
+L 0x8E3C efecto_cruce_fin    Un rival sale de la franja: el sonido baja y se acaba
+L 0x8E4A efecto_tierra    Un bote en la tierra
+L 0x8E58 efecto_derrape    El chirrido
+L 0x8E66 empieza_musica    La musica de la partida desde el principio
+L 0x8E8F efecto_control    La campana al pasar el control
+L 0x8EA4 efecto_choque    El choque, con ruido
+L 0x8EC0 efecto_dos_tonos    Los efectos de dos tonos
+L 0x8EC7 efecto_pon    Primera voz del efecto
+L 0x8ED2 efecto_pon_1    Segunda voz, y a empezar
+L 0x8EE5 efecto_quita    Pedido atendido
+L 0x8EEC prepara_voces    Las seis voces de la partida
+L 0x8EFE voz_partida    Un cuadro de una voz, en la partida
+L 0x8F11 voz_lee    Lee la partitura
+L 0x8F37 voz_suelta    El periodo, alto y bajo
+L 0x8F4A voz_dura    Cuanto dura
+L 0x8F4C voz_empieza    Guarda por donde va
+L 0x8F5F voz_orden    Que orden es
+L 0x8F86 voz_orden_1    De E0 a E7
+L 0x8F9C orden_volumen    E2: volumen
+L 0x8FA4 orden_resbala    E7: el periodo resbala
+L 0x8FAB orden_no_resbala    E8: ya no
+L 0x8FB2 orden_suelta    F2: periodos sueltos
+L 0x8FB9 orden_notas    F3: notas
+L 0x8FC0 orden_envolvente    E5: envolvente
+L 0x8FC8 orden_salta    ED: sigue en otro sitio
+L 0x8FCF orden_llama    E0 y E1: toca un trozo y vuelve
+L 0x8FE1 orden_llama_1    La de E1
+L 0x8FEA orden_vuelve    EE: vuelve de E0
+L 0x8FF3 orden_vuelve_1    EF: vuelve de E1
+L 0x8FFC orden_repite_b    F1: repite, segunda cuenta
+L 0x9001 orden_repite    F0: repite, primera cuenta
+L 0x9004 orden_repite_1    La cuenta
+L 0x900E orden_repite_2    Una menos
+L 0x9018 orden_acaba    E3: se acaba el efecto
+L 0x9033 voz_suena    Manda la voz al PSG
+L 0x9047 voz_suena_1    Resbala?
+L 0x905B voz_suena_2    Hacia arriba
+L 0x905E voz_suena_3    El periodo nuevo
+L 0x9065 voz_suena_4    Envolvente o volumen fijo
+L 0x9076 voz_suena_5    Volumen fijo
+L 0x907A voz_suena_6    Los registros del tono
+L 0x908D voz_volumen    El registro del volumen
+L 0x9096 voz_volumen_1    8, 9 o 10
+L 0x909E motor    El motor: persigue su nota paso a paso y tiembla
+L 0x90BD motor_1    De uno en uno
+L 0x90CA motor_2    Baja
+L 0x90CB motor_3    El nuevo
+L 0x90D8 motor_4    Menos 24
+L 0x90DB motor_5    El temblor
+L 0x90DC motor_6    Lo guarda en su voz
+L 0x90E0 lee_palabra_bc    HL = palabra numero BC de la tabla HL
+D 0x90E7 0x916B periodos_motor  Del ralenti a la nota mas alta: 66 periodos
+F 0x90E7 w8
+L 0x916B pide_melodia    Que melodia hay que empezar
+L 0x918B melodia_menu    La del menu
+L 0x9190 melodia_pitido    El pitido
+L 0x9195 melodia_rotulo    La del rotulo
+L 0x919A melodia_fin    La del fin
+L 0x919D melodia_pon    Prepara sus voces
+D 0x91A9 0x91AD restos_91a9  "jr 91CA; push bc; pop hl": nadie llega, el salto de 0x91A7 pasa por encima
+L 0x91AD melodia_pon_1    Cuantas voces
+L 0x91AF melodia_pon_2    Una voz: nueve bytes de la ROM y el resto a cero
+L 0x91C0 melodia_pon_3    Un cero
+L 0x91CA melodia_marcha    Que no se vuelva a pedir
+L 0x91D0 voces_melodia    Las B voces de una melodia
+L 0x91E1 voz_melodia    Un cuadro de una voz
+L 0x91FA lee_palabra_de_1    HL = palabra numero A, contando desde 1
+L 0x9205 envolvente_repite    Un 0: vuelve al principio
+L 0x9208 envolvente    Volumen de este cuadro; en B
+L 0x9228 envolvente_1    2: silencio desde aqui
+L 0x922C envolvente_2    15 deja el volumen de la voz; menos, lo baja
+L 0x9237 envolvente_3    Silencio
+L 0x9238 envolvente_4    En B
+L 0x923A melodia_lee    Lee la partitura de una melodia
+L 0x9259 melodia_nota    Su periodo
+L 0x9275 melodia_dura    Cuanto dura
+L 0x9276 melodia_dura_1    Pasa al siguiente
+L 0x9277 melodia_dura_2    Lo que dura
+L 0x927A melodia_sigue    Guarda por donde va
+L 0x9289 melodia_mira    Detras viene lo que dura, u otra nota
+L 0x9290 melodia_suelta    Bit 4: ninguna partitura lo usa
+L 0x9296 melodia_orden    Una orden de E0 en adelante
+L 0x92AC regreso_orden    Aqui vuelven todas
+D 0x92B0 0x92D6 tabla_ordenes_melodia  E0 a F2
+F 0x92B0 w8,w8,w3
+L 0x92D6 melodia_transporta    E9: sube o baja la voz
+L 0x92DE melodia_volumen    E2: volumen
+L 0x92E3 melodia_nada    Ordenes que aqui no hacen nada
+L 0x92E5 melodia_envolvente    E5: envolvente
+L 0x92EA melodia_salta    ED: sigue en otro sitio
+L 0x92F0 melodia_llama    E0: toca un trozo y vuelve
+L 0x930B melodia_vuelve    EE: vuelve
+L 0x931E melodia_repite    F0: repite un trozo
+L 0x932F melodia_repite_1    Una menos
+L 0x9336 melodia_acaba    E3: se acaba la voz
+D 0x9350 0x9354 marcas_acaba  Que marcas deja puestas cada final
+L 0x9354 calla_voz    Volumen B al canal de la voz
+L 0x935D calla_voz_1    8, 9 o 10
+L 0x9365 para_melodia    Borra las seis voces y calla
+L 0x9372 calla_psg    Los tres canales, sin volumen
+D 0x9384 0x940E periodos  Periodos de las notas, de un silencio en la 0 a la mas aguda
+F 0x9384 w1,w12
+D 0x940E 0x940F restos_940e  Un byte suelto
+D 0x940F 0x9445 voces_partida  Seis voces de nueve bytes: marcas, registro, 1, partitura (palabra), transporte, 0, envolvente y volumen
+F 0x940F 3,w1,4,3,w1,4,3,w1,4,3,w1,4,3,w1,4,3,w1,4
+D 0x9AB4 0x9AB5 restos_9ab4  Un byte suelto
+D 0x8790 0x8796 fig_punto  De lejos, un punto
+F 0x8790 2,1,1,2
+D 0x8796 0x87A0 fig_playa_1  Etapa 2, un arbusto, tamano 1: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8796 2,2,2,4
+D 0x87A0 0x87AA fig_playa_2  Etapa 2, un arbusto, tamano 2: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x87A0 2,2,2,4
+D 0x87AA 0x87B4 fig_playa_3  Etapa 2, un arbusto, tamano 3: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x87AA 2,2,2,4
+D 0x87B4 0x87BE fig_playa_4  Etapa 2, un arbusto, tamano 4: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x87B4 2,2,2,4
+D 0x87BE 0x87C8 fig_valle_1  Etapa 3, un cactus, tamano 1: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x87BE 2,2,2,4
+D 0x87C8 0x87D2 fig_valle_2  Etapa 3, un cactus, tamano 2: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x87C8 2,2,2,4
+D 0x87D2 0x87DC fig_valle_3  Etapa 3, un cactus, tamano 3: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x87D2 2,2,2,4
+D 0x87DC 0x87EE fig_valle_4  Etapa 3, un cactus, tamano 4: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x87DC 2,4,4,8
+D 0x87EE 0x87F8 fig_noche_1  Etapa 4, farola de la izquierda, tamano 1: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x87EE 2,2,2,4
+D 0x87F8 0x880A fig_noche_2  Etapa 4, farola de la izquierda, tamano 2: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x87F8 2,4,4,8
+D 0x880A 0x881C fig_noche_3  Etapa 4, farola de la izquierda, tamano 3: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x880A 2,4,4,8
+D 0x881C 0x882E fig_noche_4  Etapa 4, farola de la izquierda, tamano 4: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x881C 2,4,4,8
+D 0x882E 0x8838 fig_circuito_1  Etapas 1 y 5, un poste, tamano 1: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x882E 2,2,2,4
+D 0x8838 0x8842 fig_circuito_2  Etapas 1 y 5, un poste, tamano 2: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8838 2,2,2,4
+D 0x8842 0x8854 fig_circuito_3  Etapas 1 y 5, un poste, tamano 3: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8842 2,4,4,8
+D 0x8854 0x8866 fig_circuito_4  Etapas 1 y 5, un poste, tamano 4: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8854 2,4,4,8
+D 0x8866 0x8870 fig_cartel_izq_1  Cartel con flecha a la derecha, para el lado izquierdo, tamano 1: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8866 2,2,2,4
+D 0x8870 0x887A fig_cartel_izq_2  Cartel con flecha a la derecha, para el lado izquierdo, tamano 2: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8870 2,2,2,4
+D 0x887A 0x8884 fig_cartel_izq_3  Cartel con flecha a la derecha, para el lado izquierdo, tamano 3: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x887A 2,2,2,4
+D 0x8884 0x888E fig_cartel_izq_4  Cartel con flecha a la derecha, para el lado izquierdo, tamano 4: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8884 2,2,2,4
+D 0x888E 0x8898 fig_cartel_der_1  Cartel con flecha a la izquierda, para el lado derecho, tamano 1: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x888E 2,2,2,4
+D 0x8898 0x88A2 fig_cartel_der_2  Cartel con flecha a la izquierda, para el lado derecho, tamano 2: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8898 2,2,2,4
+D 0x88A2 0x88AC fig_cartel_der_3  Cartel con flecha a la izquierda, para el lado derecho, tamano 3: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x88A2 2,2,2,4
+D 0x88AC 0x88B6 fig_cartel_der_4  Cartel con flecha a la izquierda, para el lado derecho, tamano 4: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x88AC 2,2,2,4
+D 0x88B6 0x88C0 fig_noche_der_1  Etapa 4, farola de la derecha, tamano 1: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x88B6 2,2,2,4
+D 0x88C0 0x88D2 fig_noche_der_2  Etapa 4, farola de la derecha, tamano 2: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x88C0 2,4,4,8
+D 0x88D2 0x88E4 fig_noche_der_3  Etapa 4, farola de la derecha, tamano 3: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x88D2 2,4,4,8
+D 0x88E4 0x88F6 fig_noche_der_4  Etapa 4, farola de la derecha, tamano 4: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x88E4 2,4,4,8
+D 0x88F6 0x88FC fig_meta_1  El cartel GOAL, tamano 1: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x88F6 2,1,1,2
+D 0x88FC 0x8906 fig_meta_2  El cartel GOAL, tamano 2: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x88FC 2,2,2,4
+D 0x8906 0x8910 fig_meta_3  El cartel GOAL, tamano 3: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8906 2,2,2,4
+D 0x8910 0x8922 fig_meta_4  El cartel GOAL, tamano 4: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8910 2,4,4,8
+D 0x8922 0x8928 fig_puerta_lejos  La puerta de lejos
+F 0x8922 2,1,1,2
+D 0x8928 0x892E fig_control_1  El cartel GO!, tamano 1: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8928 2,1,1,2
+D 0x892E 0x8938 fig_control_2  El cartel GO!, tamano 2: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x892E 2,2,2,4
+D 0x8938 0x8942 fig_control_3  El cartel GO!, tamano 3: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8938 2,2,2,4
+D 0x8942 0x8954 fig_control_4  El cartel GO!, tamano 4: sprites y pasos; Y, X y parejas de dibujo y color
+F 0x8942 2,4,4,8
+D 0x989B 0x98B7 melodia_rotulo  Cuantas voces y, de cada una, marcas, registro, 1, partitura, transporte, 0, envolvente y volumen
+F 0x989B 1,3,w1,4,3,w1,4,3,w1,4
+D 0x9921 0x993D melodia_fin  Cuantas voces y, de cada una, marcas, registro, 1, partitura, transporte, 0, envolvente y volumen
+F 0x9921 1,3,w1,4,3,w1,4,3,w1,4
+D 0x9A52 0x9A65 melodia_pitido  Cuantas voces y, de cada una, marcas, registro, 1, partitura, transporte, 0, envolvente y volumen
+F 0x9A52 1,3,w1,4,3,w1,4
+D 0x9A71 0x9A8D melodia_menu  Cuantas voces y, de cada una, marcas, registro, 1, partitura, transporte, 0, envolvente y volumen
+F 0x9A71 1,3,w1,4,3,w1,4,3,w1,4
+D 0x9445 0x9446 part_motor_callado  La voz del motor no tiene partitura: la orden EC la deja parada y el periodo lo pone 0x909E
+F 0x9445 16
+D 0x9446 0x946F part_entra_a  Partitura
+F 0x9446 16
+D 0x946F 0x9495 part_entra_b  Partitura
+F 0x946F 16
+D 0x9495 0x94B0 part_tierra_a  Partitura
+F 0x9495 16
+D 0x94B0 0x94CC part_tierra_b  Partitura
+F 0x94B0 16
+D 0x94CC 0x94E7 part_derrape_a  Partitura
+F 0x94CC 16
+D 0x94E7 0x9503 part_derrape_b  Partitura
+F 0x94E7 16
+D 0x9503 0x951C part_control_a  Partitura
+F 0x9503 16
+D 0x951C 0x9535 part_control_b  Partitura
+F 0x951C 16
+D 0x9535 0x95D6 part_musica_b  Partitura
+F 0x9535 16
+D 0x95D6 0x95F3 part_musica_b_trozo_2  Partitura de un trozo que se repite
+F 0x95D6 16
+D 0x95F3 0x9608 part_musica_b_trozo_1  Partitura de un trozo que se repite
+F 0x95F3 16
+D 0x9608 0x9698 part_musica_perdida  Una tercera voz de la musica de la partida que no apunta nadie: su canal lo ocupa el motor
+F 0x9608 16
+D 0x9698 0x96B3 part_musica_perdida_trozo_3  Trozo de la voz que no apunta nadie
+F 0x9698 16
+D 0x96B3 0x96C8 part_musica_perdida_trozo_4  Trozo de la voz que no apunta nadie
+F 0x96B3 16
+D 0x96C8 0x96DD part_musica_perdida_trozo_2  Trozo de la voz que no apunta nadie
+F 0x96C8 16
+D 0x96DD 0x96E4 part_musica_perdida_trozo_1  Trozo de la voz que no apunta nadie
+F 0x96DD 16
+D 0x96E4 0x974A part_musica_a  Partitura
+F 0x96E4 16
+D 0x974A 0x976F part_musica_a_trozo_1  Partitura de un trozo que se repite
+F 0x974A 16
+D 0x976F 0x9785 part_choque_a  Partitura
+F 0x976F 16
+D 0x9785 0x979F part_choque_b  Partitura
+F 0x9785 16
+D 0x979F 0x97C0 part_sale_a  Partitura
+F 0x979F 16
+D 0x97C0 0x97E1 part_sale_b  Partitura
+F 0x97C0 16
+D 0x98B7 0x98DA part_rotulo_voz_1  Partitura
+F 0x98B7 16
+D 0x98DA 0x98FD part_rotulo_voz_2  Partitura
+F 0x98DA 16
+D 0x98FD 0x9921 part_rotulo_voz_3  Partitura
+F 0x98FD 16
+D 0x993D 0x9991 part_fin_voz_1  Partitura
+F 0x993D 16
+D 0x9991 0x999A part_fin_voz_1_trozo_1  Partitura de un trozo que se repite
+F 0x9991 16
+D 0x999A 0x99EA part_fin_voz_2  Partitura
+F 0x999A 16
+D 0x99EA 0x9A46 part_fin_voz_3  Partitura
+F 0x99EA 16
+D 0x9A46 0x9A52 part_fin_voz_3_trozo_1  Partitura de un trozo que se repite
+F 0x9A46 16
+D 0x9A65 0x9A6B part_pitido_voz_1  Partitura
+F 0x9A65 16
+D 0x9A6B 0x9A71 part_pitido_voz_2  Partitura
+F 0x9A6B 16
+D 0x9A8D 0x9AA0 part_menu_voz_1  Partitura
+F 0x9A8D 16
+D 0x9AA0 0x9AA7 part_menu_voz_2  Partitura
+F 0x9AA0 16
+D 0x9AA7 0x9AB4 part_menu_voz_3  Partitura
+F 0x9AA7 16
+D 0x97E2 0x97F8 tabla_envolventes  Once envolventes
+F 0x97E2 w11
+D 0x97F8 0x9818 envolvente_1  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x97F8 16
+D 0x9818 0x981B envolvente_2  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x9818 16
+D 0x981B 0x9833 envolvente_3  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x981B 16
+D 0x9833 0x983C envolvente_4  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x9833 16
+D 0x983C 0x9843 envolvente_5  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x983C 16
+D 0x9843 0x9852 envolvente_6  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x9843 16
+D 0x9852 0x9858 envolvente_7  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x9852 16
+D 0x9858 0x985C envolvente_8  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x9858 16
+D 0x985C 0x9874 envolvente_9  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x985C 16
+D 0x9874 0x987B envolvente_10  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x9874 16
+D 0x987B 0x989B envolvente_11  Dos pasos por byte: 15 deja el volumen, menos lo baja; 1 se queda, 2 calla y 0 repite
+F 0x987B 16
+D 0x97E1 0x97E2 restos_97e1  Un byte suelto
+F 0x97E1 16
+D 0xAA15 0xAA45 tabla_recorridos  Que recorrido toca: ocho por nivel, tres niveles; por el fallo de 0x6EE8 el nivel 2 empieza en el quinto, el 3 en el noveno y los ocho ultimos no se leen
+F 0xAA15 w8
+D 0xAA45 0xAAA1 recorrido_2  (el numero que tiene en el nivel 1) Cinco etapas: clases de tramo, y las rectas, curvas sostenidas y carteles con lo que duran
+F 0xAA45 16
+D 0xAAA1 0xAAFD recorrido_1  (el numero que tiene en el nivel 1) Cinco etapas: clases de tramo, y las rectas, curvas sostenidas y carteles con lo que duran
+F 0xAAA1 16
+D 0xAAFD 0xAB59 recorrido_3  (el numero que tiene en el nivel 1) Cinco etapas: clases de tramo, y las rectas, curvas sostenidas y carteles con lo que duran
+F 0xAAFD 16
+D 0xAB59 0xABB5 recorrido_4  (el numero que tiene en el nivel 1) Cinco etapas: clases de tramo, y las rectas, curvas sostenidas y carteles con lo que duran
+F 0xAB59 16
+D 0xABB5 0xAC11 recorrido_5  (el numero que tiene en el nivel 1) Cinco etapas: clases de tramo, y las rectas, curvas sostenidas y carteles con lo que duran
+F 0xABB5 16
+D 0xAC11 0xAC6D recorrido_6  (el numero que tiene en el nivel 1) Cinco etapas: clases de tramo, y las rectas, curvas sostenidas y carteles con lo que duran
+F 0xAC11 16
+D 0xAC6D 0xACC9 recorrido_7  (el numero que tiene en el nivel 1) Cinco etapas: clases de tramo, y las rectas, curvas sostenidas y carteles con lo que duran
+F 0xAC6D 16
+D 0xACC9 0xAD25 recorrido_8  (el numero que tiene en el nivel 1) Cinco etapas: clases de tramo, y las rectas, curvas sostenidas y carteles con lo que duran
+F 0xACC9 16
+D 0x9AB5 0x9F15 dibujos_motos  Dibujos de sprite 00 a 8B: las motos en todos los tamanos
+F 0x9AB5 8
+D 0x9F15 0xA015 dibujos_jugador  Dibujos 8C a AB: la moto tumbada
+F 0x9F15 8
+D 0xA015 0xA175 dibujos_carteles  Dibujos AC a D7: los carteles de curva
+F 0xA015 8
+D 0xA175 0xA2B5 dibujos_borde_4  Dibujos D8 a FF en la etapa 4
+F 0xA175 8
+D 0xA2B5 0xA3D5 dibujos_borde_1  Dibujos D8 a FB en las etapas 1 y 5
+F 0xA2B5 8
+D 0xA3D5 0xA515 dibujos_borde_3  Dibujos D8 a FF en la etapa 3
+F 0xA3D5 8
+D 0xA515 0xA615 dibujos_borde_2  Dibujos D8 a F7 en la etapa 2
+F 0xA515 8
+D 0xA615 0xA735 dibujos_meta  Dibujos AC a CF: GOAL
+F 0xA615 8
+D 0xA735 0xA855 dibujos_control  Dibujos AC a CF: GO!, el cartel del control
+F 0xA735 8
+D 0xA855 0xA915 dibujos_choque_1  Dibujos 8C a A3 en las dos primeras fases del choque
+F 0xA855 8
+D 0xA915 0xAA15 dibujos_choque_2  Dibujos 8C a AB en las demas
+F 0xA915 8
+D 0xAD25 0xB0A5 letras  Caracteres 20 a 8F
+F 0xAD25 8
+D 0xB0A5 0xB12C colores_de_letras  Un byte para el caracter 20 y otro para el 21; ocho por caracter del 22 al 2B; uno para 2C a 2F y otro para 30 a 39; ocho por caracter del 3A al 3F; y tres sueltos: 40 a 71, 72 a 7E y 7F a 8F
+F 0xB0A5 2,8,8,8,8,8,8,8,8,8,8,2,8,8,8,8,8,8,3
+D 0xB12C 0xB58C dibujos_fondo  Caracteres 00 a 8B del segundo tercio: los horizontes
+F 0xB12C 8
+D 0xB58C 0xB9EC colores_fondo  Y sus colores
+F 0xB58C 8
+D 0xB9EC 0xBAAC fondo_1  Horizonte de la etapa 1: tres filas de 64 caracteres
+F 0xB9EC 16
+D 0xBAAC 0xBB6C fondo_2  Horizonte de la etapa 2: tres filas de 64 caracteres
+F 0xBAAC 16
+D 0xBB6C 0xBC2C fondo_3  Horizonte de la etapa 3: tres filas de 64 caracteres
+F 0xBB6C 16
+D 0xBC2C 0xBCEC fondo_4  Horizonte de la etapa 4: tres filas de 64 caracteres
+F 0xBC2C 16
+D 0xBCEC 0xBDAC fondo_5  Horizonte de la etapa 5: tres filas de 64 caracteres
+F 0xBCEC 16
+D 0xBDAC 0xC000 relleno  FF hasta el final
+F 0xBDAC 16
+C 0x4010 nada de interrupciones hasta tener la pantalla
+C 0x4011 la pila, debajo de las rutinas que se copian a 0xE800
+C 0x4014 la BIOS atiende la interrupcion en 0x38
+C 0x4016 0xC3 es jp
+C 0x4018 el gancho H.KEYI, que la BIOS llama en cada interrupcion
+C 0x401B a donde salta
+C 0x4021 cinco trozos de codigo pasan a la RAM: alli se les puede cambiar el puerto del VDP
+C 0x4024 las rutinas de VRAM, a 0xEC00
+C 0x4027 69 bytes
+C 0x402C la que pinta la puntuacion, a 0xEC45
+C 0x4032 57 bytes
+C 0x4037 la que pinta los bordes de la carretera, a 0xEC7E
+C 0x403D 742 bytes
+C 0x4042 las dos del horizonte, a 0xE800 y 0xE818
+C 0x4048 24 bytes
+C 0x4053 168 bytes
+C 0x4058 el puerto de lectura del VDP que dice la BIOS (0x0007)...
+C 0x405B ...se escribe dentro del codigo copiado, en cada out de datos
+C 0x405E el de 0x42D0
+C 0x4061 el de 0x42E1
+C 0x4064 el de 0x42F4
+C 0x4067 el de 0x70E9
+C 0x406A los de la rutina de la carretera
+C 0x406D el de 0x5A9C
+C 0x4070 el de 0x5B1B
+C 0x4073 el de 0x5B34
+C 0x4076 el de 0x5B4A
+C 0x4079 el de 0x5B62
+C 0x407C el de 0x5B77
+C 0x407F el de 0x5B91
+C 0x4082 el de 0x5BE6
+C 0x4085 el de 0x5BFC
+C 0x4088 el de 0x5C7B
+C 0x408B el de 0x5C94
+C 0x408E el de 0x5CAA
+C 0x4091 el de 0x5CC2
+C 0x4094 el de 0x5CD7
+C 0x4097 el de 0x5CF1
+C 0x409A los de las rutinas del horizonte
+C 0x409D el de 0x7672
+C 0x40A0 el de 0x76D5
+C 0x40A3 el de 0x76F6
+C 0x40A6 y el siguiente es el puerto de ordenes
+C 0x40A7 lo mismo con los out de direccion
+C 0x40AA el de 0x42BB
+C 0x40AD el de 0x5A80
+C 0x40B0 el de 0x5A83
+C 0x40B3 el de 0x5A96
+C 0x40B6 el de 0x5A99
+C 0x40B9 el de 0x5B15
+C 0x40BC el de 0x5B18
+C 0x40BF el de 0x5B2C
+C 0x40C2 el de 0x5B2F
+C 0x40C5 el de 0x5B3F
+C 0x40C8 el de 0x5B42
+C 0x40CB el de 0x5B5C
+C 0x40CE el de 0x5B5F
+C 0x40D1 el de 0x5B6C
+C 0x40D4 el de 0x5B6F
+C 0x40D7 el de 0x5B89
+C 0x40DA el de 0x5B8C
+C 0x40DD el de 0x5BE0
+C 0x40E0 el de 0x5BE3
+C 0x40E3 el de 0x5BF6
+C 0x40E6 el de 0x5BF9
+C 0x40E9 el de 0x5C75
+C 0x40EC el de 0x5C78
+C 0x40EF el de 0x5C8C
+C 0x40F2 el de 0x5C8F
+C 0x40F5 el de 0x5C9F
+C 0x40F8 el de 0x5CA2
+C 0x40FB el de 0x5CBC
+C 0x40FE el de 0x5CBF
+C 0x4101 el de 0x5CCC
+C 0x4104 el de 0x5CCF
+C 0x4107 el de 0x5CE9
+C 0x410A el de 0x5CEC
+C 0x410D variables 0xE000 a 0xE3FF
+C 0x4110 el byte siguiente
+C 0x4113 1023 bytes
+C 0x4116 L vale cero: se borra con el mismo
+C 0x4119 registro 1 con 0x82: pantalla apagada
+C 0x4122 que ranura hay puesta en cada pagina
+C 0x4125 los bits 2 y 3, los de la pagina 1: la del cartucho
+C 0x4126 dos bits a la derecha
+C 0x4127 se quedan en 0 a 3
+C 0x4129 indice de la ranura
+C 0x412A BC = el indice
+C 0x412C EXPTBL: el bit 7 dice si esa ranura esta ampliada
+C 0x4130 la ranura, con ese bit
+C 0x4131 a C, para juntarle la subranura
+C 0x4132 cuatro mas alla: SLTTBL, el registro de subranuras
+C 0x4136 las cuatro subranuras puestas, dos bits por pagina
+C 0x4137 FALLO: los bits 6 y 7 son la subranura de la pagina 3; la del cartucho va en el 2 y el 3 (0x0C)
+C 0x4139 ENASLT solo mira los bits 2 y 3, asi que pide siempre la subranura 0
+C 0x413A la mitad de arriba del cartucho, 0x8000
+C 0x4140 el PSG, mudo
+C 0x4149 estado 0: el rotulo de Sega
+C 0x414A estado; bit 7, ya se ha entrado
+C 0x414D estado; bit 7, ya se ha entrado
+C 0x4150 el estado
+C 0x4151 el bit 7 solo dice que ya se ha entrado
+C 0x4153 HL' queda apuntando al estado: cada rutina empieza con exx
+C 0x4154 tabla estados
+C 0x4157 y a la rutina
+C 0x4168 los dibujos: tres copias
+C 0x416E y los colores
+C 0x4174 colores del tercio 2, caracter 20
+C 0x417A colores del tercio 3, caracter 20
+C 0x417D el espacio
+C 0x4180 un solo byte repetido
+C 0x4186 8 bytes
+C 0x4189 el segundo byte, repetido otras ocho veces
+C 0x4190 80 bytes tal cual
+C 0x4196 el resto, por tramos de un solo color
+C 0x419F 80 bytes
+C 0x41A9 48 bytes
+C 0x41AF 400 bytes
+C 0x41B8 104 bytes
+C 0x41BF 136 bytes
+C 0x41C8 dos bytes por palabra
+C 0x41CC la entrada que toca
+C 0x41CD el puntero, byte bajo
+C 0x41CF y alto
+C 0x41E5 el puerto de ordenes del VDP
+C 0x41E9 el de ordenes, uno mas alla
+C 0x41EA copia del registro 1 del VDP
+C 0x41ED registro 1 sin el bit 5: que no se pida otra mientras dura esta
+C 0x41F2 es el registro 1
+C 0x41F6 leer el estado del VDP quita el aviso
+C 0x41FC cuadros desde la ultima pausa
+C 0x4200 el contador de la pausa se queda en 240
+C 0x4206 0xE004
+C 0x4207 en pausa?
+C 0x420B primero los sprites, con la pantalla aun sin pintar
+C 0x4211 lo que pide el bucle principal
+C 0x4214 al acarreo, el bit 1
+C 0x4217 bit 1: los colores del rotulo de Sega
+C 0x421B el bit 2
+C 0x421D bit 2: la cifra del nivel
+C 0x4222 el estado, sin el bit de "ya se ha entrado"
+C 0x4225 sin el bit 7
+C 0x4227 4: la meta
+C 0x422C 5: fin de la partida
+C 0x4231 3: partida
+C 0x4236 2: muestra
+C 0x423B en la muestra, los botones salen de una lista
+C 0x4241 pasos que le quedan al semaforo
+C 0x4244 mientras duran los semaforos no se mueve nada mas
+C 0x4281 a cero: el bucle principal ve que ha pasado un cuadro
+C 0x4282 lo que se le pide a la interrupcion
+C 0x4286 el puerto del VDP que dice la BIOS
+C 0x428A el de ordenes, uno mas alla
+C 0x428B copia del registro 1 del VDP
+C 0x428E vuelve a pedir interrupciones
+C 0x4293 es el registro 1
+C 0x4297 se tira la vuelta a la BIOS y se sacan sus registros de la pila
+C 0x42A6 y directo a donde estuviera el programa
+C 0x42A8 que no suene nada mientras
+C 0x42AD lo que se le pide a la interrupcion
+C 0x42B0 lo que se le pide a la interrupcion
+C 0x42C3 el octeto, por el puerto de datos
+C 0x42C9 si C no es cero hay una tanda de mas
+C 0x42CE vueltas de 256
+C 0x42D0 el puerto de datos del VDP
+C 0x42D4 espera al VDP
+C 0x42D9 quedan tandas de 256?
+C 0x42E5 espera al VDP
+C 0x42F4 el octeto, por el puerto de datos
+C 0x42FC tabla de sprites
+C 0x42FF 128 bytes
+C 0x430C fila 0, columna 0
+C 0x430F 768 bytes
+C 0x431D el puerto del VDP que dice la BIOS
+C 0x4320 el puerto de datos, en C
+C 0x4323 espera al VDP
+C 0x4328 la fila de abajo
+C 0x4332 a que orden de sprites le toca
+C 0x4336 el cuadro que viene, otro orden
+C 0x4337 cuatro ordenes
+C 0x4339 tabla ordenes: Las cuatro rutinas
+C 0x433C y a la rutina
+C 0x4347 los sprites
+C 0x434A tabla de sprites
+C 0x434D 128 bytes
+C 0x4356 desde el sprite 8
+C 0x4359 tabla de sprites
+C 0x435C 96 bytes
+C 0x4365 los sprites
+C 0x4368 32 bytes
+C 0x436E desde el 18
+C 0x4371 tabla de sprites
+C 0x4374 56 bytes
+C 0x437D los sprites
+C 0x4380 72 bytes
+C 0x4386 desde el 27
+C 0x4389 tabla de sprites
+C 0x438C 20 bytes
+C 0x4395 los sprites
+C 0x4398 108 bytes
+C 0x439E valores vdp
+C 0x43A1 el puerto del VDP que dice la BIOS
+C 0x43A5 el de ordenes, uno mas alla
+C 0x43A8 dato, registro, dato, registro...
+C 0x43AA el valor del registro 1 se guarda: luego hay que tocarle bits
+C 0x43AD copia del registro 1 del VDP
+C 0x43C3 menos uno
+C 0x43C6 14814
+C 0x43CF copia del registro 1 del VDP
+C 0x43D2 fuera el bit 6: no se ve nada
+C 0x43D6 copia del registro 1 del VDP
+C 0x43D9 bit 6: se ve
+C 0x43DB copia del registro 1 del VDP
+C 0x43E4 fila 8 del teclado: cursores y ESPACIO
+C 0x43E9 a uno, nada pulsado
+C 0x43EB arriba
+C 0x43F0 bit 0: arriba
+C 0x43F2 abajo
+C 0x43F9 izquierda
+C 0x4400 derecha
+C 0x4407 0x8F: puerto 1 y los botones como entradas
+C 0x4409 registro 15 del PSG
+C 0x440E registro 14
+C 0x4413 seis bits: direcciones y dos botones
+C 0x4415 mezcla: vale cualquiera de los dos
+C 0x4417 fila 8 otra vez
+C 0x441C ESPACIO
+C 0x4421 bit 5: igual que el segundo boton del mando
+C 0x4423 fila 6
+C 0x4428 GRAPH
+C 0x442D bit 4: igual que el primer boton
+C 0x442F fila 7
+C 0x4434 STOP
+C 0x4439 estado; bit 7, ya se ha entrado
+C 0x443C la pausa solo en la partida, no en la muestra
+C 0x4441 cuadros desde la ultima pausa
+C 0x4444 al menos 16 cuadros desde la ultima vez
+C 0x444A cuadros desde la ultima pausa
+C 0x444D en pausa
+C 0x4450 pone o quita la pausa
+C 0x4451 en pausa
+C 0x4454 botones pulsados: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 freno, 5 gas
+C 0x4457 lo de ahora
+C 0x4458 ahora un 1 es pulsado
+C 0x445A lo que ha cambiado
+C 0x445C y ademas esta pulsado: es nuevo
+C 0x445E solo lo nuevo
+C 0x4461 la primera vez se monta la pantalla
+C 0x4466 bit 1 para la interrupcion: mover los colores
+C 0x4468 espera al cuadro siguiente
+C 0x446B cualquier boton lo salta
+C 0x4471 cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x4474 un cuadro menos
+C 0x4477 estado 1
+C 0x447A ya se ha entrado
+C 0x447D el sonido, callado
+C 0x4480 136 cuadros
+C 0x4482 cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x4485 sin interrupciones mientras se escribe
+C 0x4489 los sprites a cero
+C 0x448C el byte siguiente
+C 0x448F 127 bytes
+C 0x4498 24 caracteres: tres filas de ocho
+C 0x449B dibujos del tercio 2, caracter C8
+C 0x449E 192 bytes
+C 0x44A8 nombres sega: Tres filas de ocho caracteres
+C 0x44AB fila 9, columna 11
+C 0x44BB cuanto se mueve de lado
+C 0x44C2 por donde van los colores del rotulo
+C 0x44C6 el paso siguiente
+C 0x44C7 la tira se repite cada 24
+C 0x44CB vuelta a empezar
+C 0x44D0 colores sega
+C 0x44D4 la primera fila del rotulo
+C 0x44DE la segunda
+C 0x44E8 la tercera
+C 0x4604 un factor, en H; los bits salen por arriba
+C 0x4605 ocho bits
+C 0x4609 el resultado empieza en cero
+C 0x460D suma E si el bit era 1
+C 0x4611 el resultado
+C 0x461B y su acarreo
+C 0x4620 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x4624 bit 2: a la izquierda
+C 0x4629 bit 3: a la derecha
+C 0x4630 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x4634 bit 0: hacia el horizonte
+C 0x4639 bit 1: hacia el jugador
+C 0x4642 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x4646 cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x464A linea, la fraccion
+C 0x464D linea
+C 0x4651 si pasa de cero, tambien se ha ido por arriba
+C 0x4654 por encima de la linea 96 ya no se ve
+C 0x465A cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x465D linea, la fraccion
+C 0x4660 linea
+C 0x4663 y a la linea nueva
+C 0x4665 por debajo de 224, tampoco
+C 0x4669 donde empiezan sus sprites
+C 0x466C es el primer rival?
+C 0x4670 las dos distancias que marcan cuando sale otro, a cero
+C 0x4673 lo que ha andado el que sale de frente, en lineas
+C 0x4676 lo que ha andado el que viene por detras
+C 0x4679 lo que ha andado el que viene por detras, en lineas
+C 0x467D Y fuera de la pantalla
+C 0x4681 tipo; bit 7, en uso
+C 0x4684 columna, la fraccion
+C 0x4687 linea, la fraccion
+C 0x468A tamano, de 0 a 4
+C 0x468D hacia donde iba tumbado
+C 0x4690 jugador: clase de curva; rival: cuadros que se queda recto
+C 0x4693 ya cuenta los cuadros recto
+C 0x4696 ya se sabe donde lo alcanzo
+C 0x4699 linea en que lo alcanzo
+C 0x469C donde empiezan sus sprites
+C 0x469F la tabla de sprites que se sube a la VRAM
+C 0x46A4 0xE0: debajo de la pantalla
+C 0x46A6 cuantos sprites
+C 0x46AF linea, la fraccion
+C 0x46B2 linea
+C 0x46B6 postura
+C 0x46B9 postura por pasos de la animacion
+C 0x46BC HL = L x E
+C 0x46BF paso
+C 0x46C2 mas el paso: que cuadro toca
+C 0x46C4 cuantos sprites
+C 0x46C8 HL = L x E
+C 0x46CB cuatro bytes por sprite
+C 0x46CD su figura
+C 0x46D0 su figura, byte alto
+C 0x46D3 principio de ese cuadro
+C 0x46D5 donde empiezan sus sprites en la tabla
+C 0x46D8 0xE100 y lo que diga la ficha
+C 0x46DA cuantos sprites
+C 0x46DB linea
+C 0x46DE lo que baja este sprite
+C 0x46E0 su linea
+C 0x46E1 por debajo de 208 se esconde
+C 0x46E5 fuera de la pantalla
+C 0x46F0 cuanto se mueve de lado
+C 0x46F4 columna, la fraccion
+C 0x46F7 columna
+C 0x46FF cuanto se mueve de lado
+C 0x4702 columna, la fraccion
+C 0x4705 columna
+C 0x4708 la columna nueva
+C 0x470C columna, la fraccion
+C 0x470F columna
+C 0x4713 postura
+C 0x4716 pasos por postura
+C 0x4719 HL = L x E
+C 0x471C paso
+C 0x4721 cuantos sprites
+C 0x4725 HL = L x E
+C 0x4728 por cuatro
+C 0x472A su figura
+C 0x472D su figura, byte alto
+C 0x4731 las X van detras de las Y
+C 0x4732 las Y, delante
+C 0x4734 la entrada que toca
+C 0x4736 donde empiezan sus sprites
+C 0x473C cuantos sprites
+C 0x473D columna
+C 0x4740 lo que va a la derecha
+C 0x4742 su columna
+C 0x474C como se anima
+C 0x474F 0: quieta
+C 0x4759 la entrada que toca
+C 0x475A el puntero, byte bajo
+C 0x475C y alto
+C 0x475F tipo; bit 7, en uso
+C 0x4764 cuantos sprites
+C 0x4769 pasos por postura
+C 0x476D su figura
+C 0x4770 su figura, byte alto
+C 0x4774 paso
+C 0x4784 ya en el primero?
+C 0x4788 del primero al ultimo
+C 0x478B el ultimo
+C 0x4792 el siguiente
+C 0x4793 pasos por postura
+C 0x4799 paso
+C 0x479E como se anima
+C 0x47A3 postura
+C 0x47A6 pasos por postura
+C 0x47A9 HL = L x E
+C 0x47AC paso
+C 0x47B1 cuantos sprites
+C 0x47B5 HL = L x E
+C 0x47B8 cuatro bytes por sprite
+C 0x47BA su figura
+C 0x47BD su figura, byte alto
+C 0x47C5 y saltarse las Y y las X
+C 0x47C8 donde empiezan sus sprites
+C 0x47CB la tabla de sprites
+C 0x47CF cuantos sprites
+C 0x47D4 y color
+C 0x47DE cuadros hasta el paso siguiente
+C 0x47E2 cuadros por paso
+C 0x47E5 cuadros hasta el paso siguiente
+C 0x47E8 paso
+C 0x47F3 ya montado?
+C 0x47FA sin pantalla mientras se monta
+C 0x4804 el caracter 21, en blanco
+C 0x4809 el rotulo del juego, en los dos primeros tercios
+C 0x480C dibujos del tercio 1, caracter 90
+C 0x480F 480 bytes
+C 0x4815 dibujos titulo: El rotulo HANG-ON del menu: 60 caracteres, 90 a CB
+C 0x4818 dibujos del tercio 2, caracter 90
+C 0x481B 480 bytes
+C 0x4821 rosa sobre amarillo
+C 0x4823 colores del tercio 1, caracter 90
+C 0x4826 480 bytes
+C 0x482C colores del tercio 2, caracter 90
+C 0x482F 480 bytes
+C 0x4835 nombres titulo: Ocho filas de veinte caracteres
+C 0x4838 fila 3, columna 5
+C 0x483B 8 filas de 20
+C 0x4841 y los textos
+C 0x4847 nivel, de 0 a 2; bit 7, repintar
+C 0x484D la mejor puntuacion
+C 0x4850 fila 18, columna 17
+C 0x4856 y el cero fijo de detras
+C 0x4858 el puerto del VDP que dice la BIOS
+C 0x485E la melodia del menu
+C 0x4860 melodia que se pide; 81, el sonido de la partida
+C 0x486C 468 cuadros sin tocar nada y sale la muestra
+C 0x486F cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x4872 marcas de la partida: 1 puntos al tope, 2 sin tiempo, 3 muestra, 5 se acabo, 6 jugando
+C 0x4875 bits 0 y 2: esperar y repintar el nivel
+C 0x4877 espera al cuadro siguiente
+C 0x487A botones pulsados: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 freno, 5 gas
+C 0x487F un boton: a jugar
+C 0x4883 arriba o abajo: el nivel
+C 0x4884 arriba o abajo
+C 0x4889 cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x488D cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x4890 se ha acabado la espera?
+C 0x4893 estado 2: la muestra
+C 0x4895 estado; bit 7, ya se ha entrado
+C 0x489A queda solo el bit 0
+C 0x489C bit 6: se esta jugando
+C 0x489F valores partida: Puntos a cero (3 bytes), estado 3, 1, etapa 1 y 0
+C 0x48A2 siete valores: puntos, estado, y etapa 1
+C 0x48A5 7 bytes
+C 0x48AD 745 bytes
+C 0x48B0 y de ahi a 0xE300, todo a cero
+C 0x48B2 50 segundos mas por etapa
+C 0x48B4 segundos de premio en cada control
+C 0x48B8 vuelve a empezar la espera de la muestra
+C 0x48BB cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x48BE que bordes estan fuera de la pantalla: 7 el izquierdo, 0 el derecho; en el menu, la repeticion
+C 0x48C1 aun repite
+C 0x48C3 24 cuadros hasta la siguiente
+C 0x48C5 nivel, de 0 a 2; bit 7, repintar
+C 0x48C8 arriba
+C 0x48CB abajo: uno mas
+C 0x48CD tres niveles
+C 0x48D2 del 3 al 1
+C 0x48D6 arriba: uno menos
+C 0x48DC del 1 al 3
+C 0x48E2 nivel, de 0 a 2; bit 7, repintar
+C 0x48EA fila 16, columna 18
+C 0x48EE caracter "1" y siguientes
+C 0x4BED ya montada?
+C 0x4BF2 en pausa?
+C 0x4BF7 mientras duran los semaforos, nada
+C 0x4BFC solo esperar
+C 0x4BFE la interrupcion hace el resto
+C 0x4C01 avanza por el tramo y dobla la carretera
+C 0x4C04 pinta los bordes
+C 0x4C07 y si se acaba el tramo, el siguiente
+C 0x4C13 el puerto del VDP que dice la BIOS
+C 0x4C17 el de ordenes, uno mas alla
+C 0x4C18 copia del registro 1 del VDP
+C 0x4C20 es el registro 1
+C 0x4C24 el caracter 21, en blanco
+C 0x4C2C 0x1E: la moto del jugador
+C 0x4C2E la ficha del jugador
+C 0x4C31 en el centro de la carretera
+C 0x4C34 posicion en la carretera, la fraccion
+C 0x4C37 60 cuadros por segundo y 50 segundos
+C 0x4C3A cuadros hasta el segundo siguiente
+C 0x4C3D 2,00: lo que falta para el control
+C 0x4C40 distancia que falta, en centesimas y BCD
+C 0x4C46 seis fichas de 32 bytes
+C 0x4C49 el byte 0E de cada una: donde empiezan sus sprites
+C 0x4C4C reparto sprites
+C 0x4C55 la entrada que toca
+C 0x4C59 el caracter 0 en las seis filas del horizonte y encima de la carretera
+C 0x4C5B fila 8, columna 0
+C 0x4C5E 192 bytes
+C 0x4C64 los dibujos del fondo, en el segundo tercio
+C 0x4C67 dibujos fondo: Caracteres 00 a 8B del segundo tercio: los horizontes
+C 0x4C6A 1120 bytes
+C 0x4C70 colores del tercio 2, caracter 00
+C 0x4C73 colores fondo: Y sus colores
+C 0x4C76 1120 bytes
+C 0x4C7C los dibujos de los sprites
+C 0x4C7F dibujos de sprite, el 00
+C 0x4C82 1728 bytes
+C 0x4C88 y los de los carteles de esta etapa
+C 0x4C8B gris la carretera y verde la tierra
+C 0x4C8E color del asfalto
+C 0x4C94 la carretera, sin nada encendido
+C 0x4C97 2560 bytes
+C 0x4CAB lista marcador: Cinco textos: donde, cuantos caracteres y cuales
+C 0x4CB1 los puntos
+C 0x4CB4 fila 0, columna 28
+C 0x4CB7 el numero de recorrido, de 1 a 8
+C 0x4CBA caracter "1" y siguientes
+C 0x4CC2 el puerto del VDP que dice la BIOS
+C 0x4CC6 el de ordenes, uno mas alla
+C 0x4CC7 copia del registro 1 del VDP
+C 0x4CCF es el registro 1
+C 0x4D26 la ficha del jugador
+C 0x4D2A seis
+C 0x4D2C tipo; bit 7, en uso
+C 0x4D2F el tipo, sin el bit de "en uso"
+C 0x4D37 y a la rutina
+C 0x4D81 tipo; bit 7, en uso
+C 0x4D87 ha chocado
+C 0x4D8B se ha estrellado y aun no ha vuelto al centro
+C 0x4D8E los dibujos de la moto, en su sitio de los sprites
+C 0x4D91 dibujos de sprite, el 8C
+C 0x4D94 256 bytes
+C 0x4D9D seis valores de fabrica
+C 0x4DA0 altura de la moto
+C 0x4DA3 6 bytes
+C 0x4DA8 linea 152
+C 0x4DAC columna 120
+C 0x4DB0 de pie, sin inclinar
+C 0x4DB4 cinco sprites
+C 0x4DBA mandos, velocidad y todo lo demas
+C 0x4DBD velocidad en km/h
+C 0x4DC0 velocidad por cuatro: lo que avanza la carretera
+C 0x4DC1 por dos, y otra vez
+C 0x4DC2 lo que avanza la carretera: velocidad por cuatro
+C 0x4DC5 altura de la moto
+C 0x4DC8 la altura de la moto, que tiembla en la tierra
+C 0x4DCA linea del jugador
+C 0x4DCD bit 2: resta columnas
+C 0x4DCF lo que se va de lado; si es negativo, a la otra parte
+C 0x4DD6 en positivo
+C 0x4DDC bit 3: suma columnas
+C 0x4DDE hacia que lado
+C 0x4DE0 columna del jugador
+C 0x4DE5 por la izquierda, la columna 24
+C 0x4DEB por la derecha, la 224
+C 0x4DF0 nada que mover
+C 0x4DF2 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x4DF5 cuanto se mueve de lado
+C 0x4DF8 ya gastado
+C 0x4DFB lo que se mueve la moto de lado, 256 por columna
+C 0x4E92 tipo; bit 7, en uso
+C 0x4E98 el ruido del choque
+C 0x4E9B rutina del efecto que empieza
+C 0x4E9E postura
+C 0x4EA2 18 cuadros por fase
+C 0x4EA6 cuadros por paso
+C 0x4EAA los ocho primeros sprites, fuera
+C 0x4EAD el byte siguiente
+C 0x4EB0 31 bytes
+C 0x4EB3 lineas 0xE0: fuera
+C 0x4EB7 los dibujos de las fases 0 y 1
+C 0x4EC0 fase del choque
+C 0x4EC9 y los de las demas
+C 0x4ED2 figura choque 1: Fase 0: el estallido, dos sprites
+C 0x4ED5 fase del choque
+C 0x4ED8 fase 0: el estallido
+C 0x4EDC figura choque 2: Fases 1 y 3: la bola, cuatro sprites
+C 0x4EDF las impares
+C 0x4EE3 y las pares
+C 0x4EE9 velocidad en km/h
+C 0x4EEC menos 8
+C 0x4EF5 se suma el empuje de la curva
+C 0x4EF8 el motor, de golpe a su sitio
+C 0x4EFA el motor va de golpe a su nota
+C 0x4EFD velocidad en km/h
+C 0x4F00 por cuatro
+C 0x4F02 lo que avanza la carretera: velocidad por cuatro
+C 0x4F05 fase del choque
+C 0x4F08 en las fases impares cuenta de dos en dos: duran la mitad
+C 0x4F0F fase del choque
+C 0x4F14 cinco fases
+C 0x4F1A fase 0, para la proxima
+C 0x4F1B se quita la explosion
+C 0x4F1E y vuelve la moto
+C 0x4F66 botones pulsados: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 freno, 5 gas
+C 0x4F69 botones de este cuadro
+C 0x4F6C estado; bit 7, ya se ha entrado
+C 0x4F6F sin el bit 7
+C 0x4F71 en la meta la moto va sola
+C 0x4F76 y en el fin de la partida no se mueve
+C 0x4F79 segundos que quedan
+C 0x4F7C sin tiempo no hay gas
+C 0x4F7F botones de este cuadro
+C 0x4F82 suelta el acelerador
+C 0x4F84 y frena
+C 0x4F86 acaba de cambiar de marcha
+C 0x4F8C jugador: acaba de cambiar de marcha
+C 0x4F90 el motor pega el salto de una vez
+C 0x4F92 el motor va de golpe a su nota
+C 0x4F95 marcha: 0 corta, 1 media, 2 larga
+C 0x4F98 0 corta, 1 media, 2 larga
+C 0x4F9E larga: la tabla entera
+C 0x4FA1 menos 301: el tope
+C 0x4FA6 media: 90 mas alla en la misma tabla
+C 0x4FA9 menos 206
+C 0x4FB1 menos 116
+C 0x4FB4 velocidad en km/h
+C 0x4FB8 si se pasa, pierde 1 km/h por cuadro
+C 0x4FBD botones de este cuadro
+C 0x4FC0 el acelerador
+C 0x4FC2 sin gas, pierde 0,3 km/h por cuadro
+C 0x4FC7 velocidad en km/h
+C 0x4FCA con gas, lo que diga la tabla a esa velocidad
+C 0x4FCB en 256 avos de km/h por cuadro
+C 0x4FCC DE = el indice
+C 0x4FCE velocidad, la fraccion
+C 0x4FD2 velocidad, la fraccion
+C 0x4FD5 velocidad, byte alto
+C 0x4FDA velocidad, byte alto
+C 0x4FDF velocidad, la fraccion
+C 0x4FE3 velocidad, la fraccion
+C 0x4FE6 velocidad, byte alto
+C 0x4FEB velocidad, byte alto
+C 0x4FF3 velocidad en km/h
+C 0x4FF6 velocidad, la fraccion
+C 0x4FF9 se suma el empuje de la curva
+C 0x4FFE botones de este cuadro
+C 0x5001 el freno
+C 0x5005 menos 204 de 256
+C 0x5008 velocidad, la fraccion
+C 0x500C velocidad, la fraccion
+C 0x500F velocidad, byte alto
+C 0x5014 velocidad, byte alto
+C 0x5019 velocidad en km/h
+C 0x501C media velocidad
+C 0x5020 marcha: 0 corta, 1 media, 2 larga
+C 0x5029 larga
+C 0x502E 96
+C 0x5030 tono en corta: Nota del motor por cada 2 km/h, en corta
+C 0x5035 142
+C 0x5037 tono en media: En media
+C 0x503E 63
+C 0x5043 la nota
+C 0x5044 nota del motor
+C 0x5047 botones de este cuadro
+C 0x504A solo arriba y abajo
+C 0x504F botones del cuadro anterior
+C 0x5054 hay que soltar entre cambio y cambio
+C 0x5057 1 es arriba
+C 0x5058 arriba?
+C 0x505A marcha: 0 corta, 1 media, 2 larga
+C 0x505E ya estaba en la corta
+C 0x5060 la mas corta de las dos
+C 0x5063 marcha: 0 corta, 1 media, 2 larga
+C 0x5066 ya estaba en la larga
+C 0x506A la mas larga de las dos
+C 0x506B marcha: 0 corta, 1 media, 2 larga
+C 0x506E jugador: acaba de cambiar de marcha
+C 0x5072 curvatura, con signo
+C 0x5077 el signo
+C 0x507B 448 o mas: clase 6
+C 0x507E llega?
+C 0x507F clase 6
+C 0x5086 256 o mas: clase 5
+C 0x508A clase 5
+C 0x5090 64 o mas: clase 4
+C 0x5094 clase 4
+C 0x5099 casi recta: 0
+C 0x509D -448 o menos: clase 1
+C 0x50A1 clase 1
+C 0x50A7 -256: clase 2
+C 0x50AB clase 2
+C 0x50B0 -64: clase 3
+C 0x50B4 clase 3
+C 0x50B8 casi recta: 0
+C 0x50BA jugador: clase de curva; rival: cuadros que se queda recto
+C 0x50BD derrapando: 1 a la izquierda, 2 a la derecha
+C 0x50C1 derrapando no obedece
+C 0x50C4 botones de este cuadro
+C 0x50C7 izquierda
+C 0x50CC derecha
+C 0x50D1 sin tocar nada no se va de lado por si misma
+C 0x50D4 lo que se mueve la moto de lado, 256 por columna
+C 0x50D9 clase de curva, de 0 a 6
+C 0x50DD en recta o casi, nada
+C 0x50E9 postura del jugador
+C 0x50EC posturas 4 a 6: tumbada a la derecha
+C 0x50F0 si, a la mitad
+C 0x50F3 postura del jugador
+C 0x50F6 posturas 0 a 2: tumbada a la izquierda
+C 0x50FA si, a la mitad
+C 0x50FC va tumbada hacia dentro de la curva
+C 0x50FF velocidad en km/h
+C 0x5102 menos de 10 km/h?
+C 0x5105 menos 10
+C 0x5108 clase de curva, de 0 a 6
+C 0x5116 hacia donde se tumbo: 1 izquierda, 2 derecha
+C 0x5124 postura del jugador
+C 0x5127 posturas 1, 3 y 5
+C 0x512B un 0 o un 0x18 que no lee nadie
+C 0x5131 botones de este cuadro
+C 0x5134 izquierda o derecha
+C 0x5138 cuadros sin torcer
+C 0x513C cuadros sin torcer
+C 0x513F cada 7 cuadros
+C 0x5144 cuadros sin torcer
+C 0x5147 postura del jugador
+C 0x514A que lado
+C 0x5155 hacia donde se tumbo
+C 0x5159 un 0 o un 0x18 que no lee nadie
+C 0x515D recta
+C 0x515F postura del jugador
+C 0x5162 clase de curva, de 0 a 6
+C 0x5165 a la izquierda o a la derecha?
+C 0x5167 clases 0 a 3
+C 0x5169 la 4 es floja: no empuja
+C 0x516C velocidad en km/h
+C 0x5170 la 6, la mas cerrada
+C 0x5174 empuja tres cuartos de la velocidad; la 5, la velocidad entera
+C 0x5177 por tres
+C 0x5178 HL entre dos
+C 0x517C HL entre dos
+C 0x5181 va tumbada hacia dentro de la curva
+C 0x5187 DE entre dos
+C 0x518B lo que se mueve la moto de lado, 256 por columna
+C 0x518E el empuje
+C 0x518F lo que se mueve la moto de lado, 256 por columna
+C 0x5192 clase del tramo
+C 0x5195 solo en los tramos 40 a 51, las eses
+C 0x519F pasada la mitad de la ese
+C 0x51A6 derrapando: 1 a la izquierda, 2 a la derecha
+C 0x51A9 y derrapando
+C 0x51AD linea por la que va el cambio de la carretera
+C 0x51B0 antes de la linea 48
+C 0x51B5 empuja al reves
+C 0x51BB complemento a dos
+C 0x51BC lo que se mueve la moto de lado, 256 por columna
+C 0x51C4 la 3 es floja
+C 0x51C8 velocidad en km/h
+C 0x51CB la 1, la mas cerrada
+C 0x51D1 por tres
+C 0x51D2 HL entre dos
+C 0x51D6 HL entre dos
+C 0x51DA va tumbada hacia dentro de la curva
+C 0x51E0 HL entre dos
+C 0x51E4 HL, con el signo cambiado
+C 0x51EA complemento a dos
+C 0x51EC lo que se mueve la moto de lado, 256 por columna
+C 0x51EF el empuje
+C 0x51F0 lo que se mueve la moto de lado, 256 por columna
+C 0x51F3 lo que se mueve la moto de lado, 256 por columna
+C 0x51F7 posicion en la carretera, la fraccion
+C 0x51FC por debajo de cero ha dado la vuelta
+C 0x5200 169
+C 0x5204 tope: 168
+C 0x520C posicion en la carretera, la fraccion
+C 0x520F jugador: altura
+C 0x5213 posicion en la carretera: 0 a la derecha, 84 el centro, 168 a la izquierda
+C 0x5216 menos de 9
+C 0x521A o 154 o mas: esta en la tierra
+C 0x521E 0,3 km/h por cuadro en corta
+C 0x5221 marcha: 0 corta, 1 media, 2 larga
+C 0x5227 el doble en media
+C 0x522E y cuatro veces en larga
+C 0x5232 velocidad, la fraccion
+C 0x5236 velocidad, la fraccion
+C 0x5239 velocidad, byte alto
+C 0x523E velocidad, byte alto
+C 0x5246 velocidad, la fraccion
+C 0x5249 velocidad en km/h
+C 0x524C se suma el empuje de la curva
+C 0x5251 cuadros desde el ultimo bote
+C 0x5257 sube dos lineas
+C 0x525A dos lineas arriba
+C 0x525C altura de la moto
+C 0x525F y suena
+C 0x5262 rutina del efecto que empieza
+C 0x5267 7 cuadros
+C 0x5269 velocidad en km/h
+C 0x5270 menos de 256 km/h
+C 0x5271 por debajo de 60 km/h, 10
+C 0x5277 de 30, 15
+C 0x527D y de 13, 23
+C 0x5285 toca otro bote?
+C 0x5289 cuadros desde el ultimo bote
+C 0x528C derrapando: 1 a la izquierda, 2 a la derecha
+C 0x5292 clase de curva, de 0 a 6
+C 0x52A3 curvas de clase 2 y 5: desde 285 km/h
+C 0x52AE clases 1 y 6, las fuertes: desde 248
+C 0x52B1 velocidad en km/h
+C 0x52B4 menos el limite
+C 0x52BA botones de este cuadro
+C 0x52BD hacia donde se tumbo
+C 0x52C2 y torciendo a la derecha
+C 0x52C7 ya tumbada?
+C 0x52C8 con la moto ya tumbada a ese lado
+C 0x52CC derrapando: 1 a la izquierda, 2 a la derecha
+C 0x52D1 izquierda
+C 0x52DB derrapando: 1 a la izquierda, 2 a la derecha
+C 0x52DE postura del jugador
+C 0x52E1 dos bytes por postura
+C 0x52E3 BC = el indice
+C 0x52E5 tocable jugador: Por postura: donde empieza y cuanto ocupa a lo ancho
+C 0x52E9 columna del jugador
+C 0x52ED donde empieza la moto a lo ancho
+C 0x52F1 mas el ancho
+C 0x52F2 donde acaba
+C 0x52F5 botones de este cuadro
+C 0x52F8 botones del cuadro anterior
+C 0x52FB ha chocado
+C 0x5300 si ha chocado, la proxima vez sera la explosion
+C 0x5306 cuadros sin torcer
+C 0x5309 hacia donde se tumbo: 1 izquierda, 2 derecha
+C 0x530C ya estaba tumbada a ese lado
+C 0x5312 clase de curva, de 0 a 6
+C 0x5315 curvas cerradas a la derecha
+C 0x5317 en una curva cerrada a la derecha sigue yendose
+C 0x531C hacia donde se tumbo
+C 0x5320 postura 2
+C 0x5322 cuadros seguidos torciendo
+C 0x5325 un cuadro mas
+C 0x5326 25 cuadros seguidos y se tumba del todo
+C 0x532B postura 1
+C 0x532C cuadros seguidos torciendo
+C 0x5330 postura del jugador
+C 0x5334 se suma el empuje de la curva
+C 0x5337 clase de curva, de 0 a 6
+C 0x533A dos columnas por cuadro
+C 0x5340 a la derecha?
+C 0x5344 en una curva fuerte a la izquierda, una
+C 0x5348 en las demas a la izquierda, una y media
+C 0x534C el empuje de la curva se suma
+C 0x534E se suma el empuje de la curva
+C 0x5351 postura del jugador
+C 0x5355 ya tumbada a la izquierda, tres columnas
+C 0x5359 clase de curva, de 0 a 6
+C 0x5361 una y media
+C 0x5364 velocidad en km/h
+C 0x536D parada no se mueve
+C 0x5370 por debajo de 70 km/h, la mitad
+C 0x5374 DE entre dos
+C 0x5378 de 40, un cuarto
+C 0x537C DE entre dos
+C 0x5380 de 20, un octavo
+C 0x5386 de 10, un dieciseisavo
+C 0x538D lo que se mueve la moto de lado, 256 por columna
+C 0x5390 se suma el empuje de la curva
+C 0x5397 y en curva, el empuje
+C 0x539B cuadros sin torcer
+C 0x539E hacia donde se tumbo: 1 izquierda, 2 derecha
+C 0x53A7 clase de curva, de 0 a 6
+C 0x53B3 hacia donde se tumbo
+C 0x53B7 postura 4
+C 0x53B9 cuadros seguidos torciendo
+C 0x53BC un cuadro mas
+C 0x53BD 25 cuadros seguidos
+C 0x53C2 postura 5
+C 0x53C3 cuadros seguidos torciendo
+C 0x53C7 postura del jugador
+C 0x53CB se suma el empuje de la curva
+C 0x53CE clase de curva, de 0 a 6
+C 0x53D1 dos columnas
+C 0x53D7 clases 1 y 2, a la izquierda
+C 0x53DB una
+C 0x53DC la clase 6, la fuerte a la derecha
+C 0x53E0 una y media
+C 0x53E4 se suma el empuje
+C 0x53E6 se suma el empuje de la curva
+C 0x53E9 postura del jugador
+C 0x53EC tres
+C 0x53ED ya tumbada a la derecha
+C 0x53F1 clase de curva, de 0 a 6
+C 0x53F4 dos
+C 0x53F8 una y media
+C 0x53FB velocidad en km/h
+C 0x5407 por debajo de 70 km/h, la mitad
+C 0x540B DE entre dos
+C 0x540F de 40, un cuarto
+C 0x5413 DE entre dos
+C 0x5417 de 20, un octavo
+C 0x541D de 10, un dieciseisavo
+C 0x5424 HL, con el signo cambiado
+C 0x542A complemento a dos
+C 0x542B lo que se mueve la moto de lado, 256 por columna
+C 0x542E se suma el empuje de la curva
+C 0x5438 marcas de la partida: 1 puntos al tope, 2 sin tiempo, 3 muestra, 5 se acabo, 6 jugando
+C 0x543B en la muestra
+C 0x543F se acaba la muestra
+C 0x5441 como acaba la muestra: 1 al rotulo, 2 al menu
+C 0x5445 posicion en la carretera: 0 a la derecha, 84 el centro, 168 a la izquierda
+C 0x5448 el centro
+C 0x5450 una columna
+C 0x5451 posicion en la carretera: 0 a la derecha, 84 el centro, 168 a la izquierda
+C 0x5456 posicion en la carretera, la fraccion
+C 0x5459 donde empieza la moto a lo ancho
+C 0x545C donde acaba
+C 0x545F ha chocado
+C 0x5462 marcha: 0 corta, 1 media, 2 larga
+C 0x5465 curvatura, con signo
+C 0x5468 el sonido de la partida
+C 0x546A melodia que se pide; 81, el sonido de la partida
+C 0x546E postura
+C 0x5472 columna del jugador
+C 0x5475 columna 120
+C 0x547E columna del jugador
+C 0x5482 velocidad en km/h
+C 0x5485 menos 2
+C 0x548B parada
+C 0x548E velocidad en km/h
+C 0x5495 lo que se mueve la moto de lado, 256 por columna
+C 0x5498 velocidad, la fraccion
+C 0x549B velocidad, byte alto
+C 0x549E menos 51 de 256
+C 0x54A2 velocidad, la fraccion
+C 0x54A7 velocidad, byte alto
+C 0x54AF velocidad, la fraccion
+C 0x54B2 velocidad en km/h
+C 0x54B5 se suma el empuje de la curva
+C 0x54B8 postura 1 y resta 1: de 1 a 0
+C 0x54BB hacia donde se tumbo: 1 izquierda, 2 derecha
+C 0x54BE a la izquierda?
+C 0x54C1 postura 5 y suma 1: de 5 a 6
+C 0x54C4 postura
+C 0x54C7 cuadros de derrape
+C 0x54CB dos cuadros si y dos no
+C 0x54D0 0 o 6
+C 0x54D1 postura del jugador
+C 0x54D8 la primera vez chirria
+C 0x54DB rutina del efecto que empieza
+C 0x54DF va tumbada hacia dentro de la curva
+C 0x54E3 15
+C 0x54E7 clase de curva, de 0 a 6
+C 0x54EB en recta se acaba
+C 0x54F5 248 km/h en las curvas fuertes
+C 0x54FF 285 en las otras
+C 0x5502 velocidad en km/h
+C 0x550B un 0 o un 0x18 que no lee nadie
+C 0x5510 cuadros sin torcer
+C 0x5513 se suma el empuje de la curva
+C 0x5516 derrapando: 1 a la izquierda, 2 a la derecha
+C 0x5519 cuadros de derrape
+C 0x57E2 DE = la palabra a la que apunta HL
+C 0x5813 estado; bit 7, ya se ha entrado
+C 0x5816 ya montada?
+C 0x581B como en la partida
+C 0x581E como acaba la muestra: 1 al rotulo, 2 al menu
+C 0x5822 aun no ha acabado
+C 0x5823 1 vuelve al rotulo y 2, al menu
+C 0x5824 estado; bit 7, ya se ha entrado
+C 0x582B melodia que se pide; 81, el sonido de la partida
+C 0x5831 las variables de la partida, a cero
+C 0x5834 el byte siguiente
+C 0x5837 799 bytes
+C 0x583B 800 bytes
+C 0x5840 y los puntos
+C 0x5843 puntos, BCD, byte del medio
+C 0x584D melodia que se pide; 81, el sonido de la partida
+C 0x5850 como acaba la muestra: 1 al rotulo, 2 al menu
+C 0x5853 nivel 1
+C 0x5856 nivel, de 0 a 2; bit 7, repintar
+C 0x585D nivel 2
+C 0x5862 nivel 3
+C 0x5865 por donde va la lista de la muestra
+C 0x5868 primer paso: un cuadro, nada pulsado
+C 0x586B muestra: botones y cuadros que quedan
+C 0x586E lo que se le pide a la interrupcion
+C 0x5871 el byte siguiente
+C 0x5874 799 bytes
+C 0x587D etapa 1
+C 0x5883 marcas de la partida: 1 puntos al tope, 2 sin tiempo, 3 muestra, 5 se acabo, 6 jugando
+C 0x5889 bit 3: es una muestra
+C 0x588D botones pulsados: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 freno, 5 gas
+C 0x5890 si alguien pulsa, al menu
+C 0x5894 vuelve al menu
+C 0x5896 como acaba la muestra: 1 al rotulo, 2 al menu
+C 0x589A muestra: botones y cuadros que quedan
+C 0x58A0 por donde va la lista de la muestra
+C 0x58A4 cuadros del paso
+C 0x58A5 un cero acaba la lista
+C 0x58A8 y al rotulo
+C 0x58AA como acaba la muestra: 1 al rotulo, 2 al menu
+C 0x58B1 los botones
+C 0x58B2 por donde va la lista de la muestra
+C 0x58B5 lo recien pulsado
+C 0x58B6 solo los que se acaban de pulsar
+C 0x58B7 botones recien pulsados
+C 0x58BA muestra: botones y cuadros que quedan
+C 0x58BF botones pulsados: 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 freno, 5 gas
+C 0x5A19 las rayas del borde tienen cuatro fases
+C 0x5A1C velocidad en km/h
+C 0x5A20 parada no corren
+C 0x5A24 a mas de 255 km/h, dos fases por cuadro
+C 0x5A25 algo de velocidad?
+C 0x5A28 y si se mueve, una
+C 0x5A29 cuatro fases
+C 0x5A2A de 0 a 3
+C 0x5A2E BC = el indice
+C 0x5A30 una tira de 80 colores para cada una
+C 0x5A34 el puntero, byte bajo
+C 0x5A36 y alto
+C 0x5A39 IX, el borde izquierdo; IY, el derecho
+C 0x5A3E las columnas del borde en una carretera recta
+C 0x5A41 donde estaba el borde en el cuadro anterior
+C 0x5A44 80 lineas desde la 112
+C 0x5A47 columna de antes
+C 0x5A49 la linea
+C 0x5A4C fila de caracteres
+C 0x5A51 por cuatro: el byte bajo del nombre
+C 0x5A55 columna en caracteres
+C 0x5A57 entre ocho
+C 0x5A5D 0x3800 / 0x3900: la tabla de nombres
+C 0x5A5E que fila es
+C 0x5A5F segundo tercio de los dibujos
+C 0x5A62 las dos primeras filas caen en el segundo tercio
+C 0x5A67 las demas, en el tercero
+C 0x5A6B por ocho
+C 0x5A6F la linea dentro del caracter
+C 0x5A70 la linea dentro del caracter
+C 0x5A75 la entrada que toca
+C 0x5A77 el borde estaba fuera de la pantalla?
+C 0x5A7A bit 7: el izquierdo
+C 0x5A7E que la interrupcion no cambie la direccion a medias
+C 0x5A80 direccion de la VRAM, byte bajo
+C 0x5A83 y alto, con el bit de escribir
+C 0x5A85 cero: borra ese octeto
+C 0x5A86 el octeto, por el puerto de datos
+C 0x5A8A y el de al lado, si no se sale
+C 0x5A8F el caracter de al lado
+C 0x5A94 que la interrupcion no cambie la direccion a medias
+C 0x5A96 direccion de la VRAM, byte bajo
+C 0x5A99 y alto, con el bit de escribir
+C 0x5A9C el octeto, por el puerto de datos
+C 0x5AA4 lo que se desplaza cada linea
+C 0x5AA7 la linea, desde la 112
+C 0x5AAC la entrada que toca
+C 0x5AAD la columna en recta
+C 0x5AAE se suma
+C 0x5AAF que bordes estan fuera de la pantalla: 7 el izquierdo, 0 el derecho; en el menu, la repeticion
+C 0x5AB2 de momento, dentro
+C 0x5AB4 no ha dado la vuelta
+C 0x5AB7 por la izquierda del todo, fuera
+C 0x5ABC por la derecha
+C 0x5AC5 se guarda en el registro I
+C 0x5AC9 otra vez la cuenta de la direccion
+C 0x5ACF por cuatro
+C 0x5AD1 la columna, guardada en I
+C 0x5AD5 entre ocho
+C 0x5AE9 por ocho
+C 0x5AEE la linea dentro del caracter
+C 0x5AF3 la entrada que toca
+C 0x5AF4 la columna, guardada en I
+C 0x5AF6 el pixel dentro del octeto
+C 0x5AFB dos octetos: el del borde y el de al lado
+C 0x5B02 que bordes estan fuera de la pantalla: 7 el izquierdo, 0 el derecho; en el menu, la repeticion
+C 0x5B05 fuera de la pantalla: lo que se pueda
+C 0x5B09 la columna, guardada en I
+C 0x5B0B columnas 0 a 15: no cabe el octeto de la izquierda
+C 0x5B13 que la interrupcion no cambie la direccion a medias
+C 0x5B15 direccion de la VRAM, byte bajo
+C 0x5B18 y alto, con el bit de escribir
+C 0x5B1B el octeto, por el puerto de datos
+C 0x5B1E la columna, guardada en I
+C 0x5B20 la primera columna no tiene vecino a la izquierda
+C 0x5B25 el color del octeto de la izquierda: tierra
+C 0x5B2A que la interrupcion no cambie la direccion a medias
+C 0x5B2C direccion de la VRAM, byte bajo
+C 0x5B2F y alto, con el bit de escribir
+C 0x5B31 color de tierra
+C 0x5B34 el octeto, por el puerto de datos
+C 0x5B38 los colores estan 0x2000 mas alla
+C 0x5B3D que la interrupcion no cambie la direccion a medias
+C 0x5B3F direccion de la VRAM, byte bajo
+C 0x5B42 y alto, con el bit de escribir
+C 0x5B44 color de la tierra
+C 0x5B47 la raya de esta linea, blanca o roja
+C 0x5B4A el octeto, por el puerto de datos
+C 0x5B4E el caracter de al lado
+C 0x5B52 la columna, guardada en I
+C 0x5B54 el octeto siguiente se sale?
+C 0x5B5A que la interrupcion no cambie la direccion a medias
+C 0x5B5C direccion de la VRAM, byte bajo
+C 0x5B5F y alto, con el bit de escribir
+C 0x5B62 el octeto, por el puerto de datos
+C 0x5B65 los colores estan 0x2000 mas alla
+C 0x5B6A que la interrupcion no cambie la direccion a medias
+C 0x5B6C direccion de la VRAM, byte bajo
+C 0x5B6F y alto, con el bit de escribir
+C 0x5B71 color de asfalto
+C 0x5B74 tipo; bit 7, en uso
+C 0x5B77 el octeto, por el puerto de datos
+C 0x5B7B la columna, guardada en I
+C 0x5B7D y el de despues?
+C 0x5B82 los colores del octeto siguiente
+C 0x5B87 que la interrupcion no cambie la direccion a medias
+C 0x5B89 direccion de la VRAM, byte bajo
+C 0x5B8C y alto, con el bit de escribir
+C 0x5B8E color del asfalto
+C 0x5B91 el octeto, por el puerto de datos
+C 0x5B9E y ahora el borde derecho
+C 0x5BA1 borde derecho en cada linea
+C 0x5BB1 por cuatro
+C 0x5BB7 entre ocho
+C 0x5BCB por ocho
+C 0x5BD0 la linea dentro del caracter
+C 0x5BD5 la entrada que toca
+C 0x5BD7 que bordes estan fuera de la pantalla: 7 el izquierdo, 0 el derecho; en el menu, la repeticion
+C 0x5BDA bit 0: el derecho
+C 0x5BDE que la interrupcion no cambie la direccion a medias
+C 0x5BE0 direccion de la VRAM, byte bajo
+C 0x5BE3 y alto, con el bit de escribir
+C 0x5BE6 lo borra
+C 0x5BEF el caracter de al lado
+C 0x5BF4 que la interrupcion no cambie la direccion a medias
+C 0x5BF6 direccion de la VRAM, byte bajo
+C 0x5BF9 y alto, con el bit de escribir
+C 0x5BFC el octeto, por el puerto de datos
+C 0x5C04 lo que se desplaza cada linea
+C 0x5C07 la linea, desde la 112
+C 0x5C0C la entrada que toca
+C 0x5C0D la columna en recta
+C 0x5C0E y lo que dobla
+C 0x5C0F que bordes estan fuera de la pantalla: 7 el izquierdo, 0 el derecho; en el menu, la repeticion
+C 0x5C12 de momento, dentro
+C 0x5C17 desde la 240, fuera
+C 0x5C1C y hasta la 15
+C 0x5C21 fuera
+C 0x5C25 la columna, a mano
+C 0x5C2F por cuatro
+C 0x5C31 la columna, guardada en I
+C 0x5C35 entre ocho
+C 0x5C49 por ocho
+C 0x5C4E la linea dentro del caracter
+C 0x5C53 la entrada que toca
+C 0x5C54 la columna, guardada en I
+C 0x5C56 el pixel dentro del octeto
+C 0x5C5B bordes
+C 0x5C62 que bordes estan fuera de la pantalla: 7 el izquierdo, 0 el derecho; en el menu, la repeticion
+C 0x5C69 la columna, guardada en I
+C 0x5C6B columnas 0 a 15
+C 0x5C73 que la interrupcion no cambie la direccion a medias
+C 0x5C75 direccion de la VRAM, byte bajo
+C 0x5C78 y alto, con el bit de escribir
+C 0x5C7B el octeto, por el puerto de datos
+C 0x5C7E la columna, guardada en I
+C 0x5C8A que la interrupcion no cambie la direccion a medias
+C 0x5C8C direccion de la VRAM, byte bajo
+C 0x5C8F y alto, con el bit de escribir
+C 0x5C91 a su izquierda, asfalto
+C 0x5C94 el octeto, por el puerto de datos
+C 0x5C98 los colores estan 0x2000 mas alla
+C 0x5C9D que la interrupcion no cambie la direccion a medias
+C 0x5C9F direccion de la VRAM, byte bajo
+C 0x5CA2 y alto, con el bit de escribir
+C 0x5CA4 color del asfalto
+C 0x5CA7 y la raya de esta linea
+C 0x5CAA el octeto, por el puerto de datos
+C 0x5CAE el caracter de al lado
+C 0x5CB2 la columna, guardada en I
+C 0x5CB4 el octeto siguiente se sale?
+C 0x5CBA que la interrupcion no cambie la direccion a medias
+C 0x5CBC direccion de la VRAM, byte bajo
+C 0x5CBF y alto, con el bit de escribir
+C 0x5CC2 el octeto, por el puerto de datos
+C 0x5CC5 los colores estan 0x2000 mas alla
+C 0x5CCA que la interrupcion no cambie la direccion a medias
+C 0x5CCC direccion de la VRAM, byte bajo
+C 0x5CCF y alto, con el bit de escribir
+C 0x5CD1 color de la tierra
+C 0x5CD4 y la raya de esta linea
+C 0x5CD7 el octeto, por el puerto de datos
+C 0x5CDB la columna, guardada en I
+C 0x5CDD y el de despues?
+C 0x5CE2 los colores del octeto siguiente
+C 0x5CE7 que la interrupcion no cambie la direccion a medias
+C 0x5CE9 direccion de la VRAM, byte bajo
+C 0x5CEC y alto, con el bit de escribir
+C 0x5CEE color de la tierra
+C 0x5CF1 el octeto, por el puerto de datos
+C 0x5D17 fila 14, columna 0
+C 0x5D1D el puerto del VDP que dice la BIOS
+C 0x5D21 empieza en C0
+C 0x5D23 320 caracteres
+C 0x5D26 el nombre
+C 0x5D29 espera al VDP
+C 0x5D2B el caracter siguiente
+C 0x5D33 bordes en recta
+C 0x5D36 borde izquierdo en cada linea
+C 0x5D39 160 bytes
+C 0x5D3F tramos carretera
+C 0x5D42 desde la fila 14
+C 0x5D48 21 tramos
+C 0x5D4B BC = la palabra a la que apunta HL
+C 0x5D4F DE = la palabra a la que apunta HL
+C 0x5D53 el color de la etapa
+C 0x5D54 con el blanco por delante
+C 0x5F94 clase del tramo
+C 0x5F98 clase del tramo
+C 0x5F9B antes del primero, nada
+C 0x5FA0 y a la rutina
+C 0x608B columna, la fraccion
+C 0x6091 columna, la fraccion
+C 0x6095 80 desplazamientos
+C 0x6098 el byte siguiente
+C 0x609B 79 bytes
+C 0x609E a cero: sin curva
+C 0x60A5 0x1000 de avance por unidad
+C 0x60A8 linea por la que va el cambio de la carretera
+C 0x60AB una unidad menos
+C 0x60AF se acaba: que se lea el siguiente
+C 0x60B3 columna, la fraccion
+C 0x60B8 descuenta la distancia y da los puntos
+C 0x60BB velocidad por cuatro
+C 0x60BE avance dentro del tramo
+C 0x60C2 lo que lleva andado el tramo
+C 0x60C3 avance dentro del tramo
+C 0x60C7 ha cambiado el byte alto?
+C 0x60CC aun en la misma linea
+C 0x60CD 80 lineas
+C 0x60D0 al pasar de 80 se acaba
+C 0x60D3 desde la 60 la curvatura empieza a contar
+C 0x60D9 clase del tramo
+C 0x60DD de 0E a 13, a un lado
+C 0x60E4 de 14 a 19, al otro
+C 0x60E8 DE = el indice
+C 0x60EA formas entrada
+C 0x60EE DE = la palabra a la que apunta HL
+C 0x60F3 el lado
+C 0x60F9 empieza la tabla mas abajo cuanto mas se ha avanzado
+C 0x60FB 159 menos lo andado
+C 0x6100 la entrada que toca
+C 0x6101 80 desplazamientos, de abajo arriba
+C 0x6107 el desplazamiento de esa linea
+C 0x6113 el punto de la forma
+C 0x6116 la entrada que toca
+C 0x6117 el desplazamiento de la ultima linea
+C 0x611E al otro lado
+C 0x6126 lo que se pasa
+C 0x6127 lo que sobro del tramo anterior
+C 0x612A cuantos sprites
+C 0x6131 curvatura, con signo
+C 0x6134 clase del tramo
+C 0x6139 el lado
+C 0x613F paso curvatura
+C 0x614B la entrada que toca
+C 0x614C curvatura, con signo
+C 0x6152 paso curvatura
+C 0x615F curvatura, con signo
+C 0x6182 79 lineas
+C 0x6186 desde la 60 cambia la curvatura
+C 0x6188 la curvatura vuelve a cero
+C 0x618C DE = el indice
+C 0x618E la linea por la que va el cambio
+C 0x6193 lo que se desplaza esa linea
+C 0x6196 clase del tramo
+C 0x61A5 DE = el indice
+C 0x61A7 la pendiente de esta curva
+C 0x61AB DE = la palabra a la que apunta HL
+C 0x61B1 dos bytes por linea
+C 0x61B4 DE = la palabra a la que apunta HL
+C 0x61B7 clase del tramo
+C 0x61BA desde 34 es del otro lado
+C 0x61BF le cambia el signo
+C 0x61C5 complemento a dos
+C 0x61CE incluida esta
+C 0x61D1 la linea
+C 0x61D2 mas arriba, menos desplazada
+C 0x61DA curvatura, con signo
+C 0x61DD clase del tramo
+C 0x61E8 paso vuelta: Los mismos pasos, al salir
+C 0x61F4 la entrada que toca
+C 0x61F5 curvatura, con signo
+C 0x61FB paso vuelta: Los mismos pasos, al salir
+C 0x6208 curvatura, con signo
+C 0x6225 pasada la mitad ya se cambio?
+C 0x622B linea por la que va el cambio de la carretera
+C 0x622E a partir de la linea 40
+C 0x6232 la ese ya va por la segunda mitad
+C 0x6235 curvatura, con signo
+C 0x6238 la curvatura cambia de signo
+C 0x623E complemento a dos
+C 0x623F curvatura, con signo
+C 0x6242 lo de antes mas lo nuevo
+C 0x624B lo de antes menos lo nuevo
+C 0x6253 curvatura, con signo
+C 0x6256 clase del tramo
+C 0x625B el lado
+C 0x6261 paso ese: Cuanto cambia por linea, por clase de ese
+C 0x626D la entrada que toca
+C 0x626E curvatura, con signo
+C 0x6274 paso ese: Cuanto cambia por linea, por clase de ese
+C 0x6281 curvatura, con signo
+C 0x62CE la ese ya va por la segunda mitad
+C 0x62D4 linea por la que va el cambio de la carretera
+C 0x62D7 a la mitad
+C 0x62DB la ese ya va por la segunda mitad
+C 0x62DE la curvatura cambia de signo
+C 0x62E1 HL, con el signo cambiado
+C 0x62E7 complemento a dos
+C 0x62E8 curvatura, con signo
+C 0x62F1 79 lineas
+C 0x62F5 desde la linea 50
+C 0x62FC DE = el indice
+C 0x62FE lo que se desplaza cada linea por la curva
+C 0x6304 la pendiente de la curva que se deja
+C 0x630A DE = la palabra a la que apunta HL
+C 0x630E clase del tramo
+C 0x6311 el lado
+C 0x6316 DE, con el signo cambiado
+C 0x631C complemento a dos
+C 0x6326 lo que toca en esta linea
+C 0x6328 cambia lo mismo en cada una
+C 0x632F las cuatro primeras lineas, nada mas
+C 0x6332 de cuatro en cuatro
+C 0x6334 cuantas lineas
+C 0x6336 dos bytes por tira
+C 0x633C clase del tramo
+C 0x6345 y encima, la curva nueva
+C 0x6349 DE = la palabra a la que apunta HL
+C 0x634E el puntero, byte bajo
+C 0x6350 y alto
+C 0x6352 lo que se desplaza cada linea por la curva
+C 0x6355 clase del tramo
+C 0x6358 desde la 49, del otro lado
+C 0x635A la suma o la resta
+C 0x6388 la ese ya va por la segunda mitad
+C 0x638E linea por la que va el cambio de la carretera
+C 0x6395 la ese ya va por la segunda mitad
+C 0x6398 curvatura, con signo
+C 0x639B HL, con el signo cambiado
+C 0x63A1 complemento a dos
+C 0x63A2 curvatura, con signo
+C 0x63AB 79 lineas
+C 0x63AF desde la linea 50
+C 0x63B6 DE = el indice
+C 0x63B8 lo que se desplaza cada linea por la curva
+C 0x63BE la pendiente de la curva que se deja
+C 0x63C4 DE = la palabra a la que apunta HL
+C 0x63C8 clase del tramo
+C 0x63CB desde la 49, del otro lado
+C 0x63D0 DE, con el signo cambiado
+C 0x63D6 complemento a dos
+C 0x63E0 lo que toca en esta linea
+C 0x63E2 cambia lo mismo en cada una
+C 0x63E9 las cuatro primeras lineas, nada mas
+C 0x63EC de cuatro en cuatro
+C 0x63EE cuantas lineas
+C 0x63F0 dos bytes por tira
+C 0x63F6 clase del tramo
+C 0x63FF formas ese: Tres formas; 0x62CC es codigo: la primera no esta
+C 0x6403 DE = la palabra a la que apunta HL
+C 0x6408 el puntero, byte bajo
+C 0x640A y alto
+C 0x640C lo que se desplaza cada linea por la curva
+C 0x640F clase del tramo
+C 0x6EE2 ya hay tramo puesto
+C 0x6EE5 aun no
+C 0x6EE8 FALLO: el nivel por ocho, mas el recorrido por dos; con dos bytes por puntero cada nivel avanza cuatro puestos y no ocho
+C 0x6EEB por ocho
+C 0x6EEF recorrido, de 0 a 7
+C 0x6EF2 dos bytes por puntero
+C 0x6EF7 veinticuatro punteros, ocho por nivel; se llega a los dieciseis primeros
+C 0x6EFB DE = la palabra a la que apunta HL
+C 0x6EFE por donde va el recorrido
+C 0x6F06 la clase del tramo
+C 0x6F07 0xFF seria volver al principio; ningun recorrido lo lleva
+C 0x6F0D por donde va el recorrido
+C 0x6F14 cuenta uno
+C 0x6F16 los carteles llevan duracion
+C 0x6F1F y las rectas y curvas sostenidas
+C 0x6F24 y otro byte
+C 0x6F25 las unidades
+C 0x6F26 unidades que le quedan
+C 0x6F2A clase del tramo
+C 0x6F2D la clase
+C 0x6F31 lo que sobro del anterior
+C 0x6F34 linea por la que va el cambio de la carretera
+C 0x6F38 por donde va el recorrido
+C 0x6F3B ya hay tramo
+C 0x6F3D ya hay tramo puesto
+C 0x6F40 y se va por la primera mitad
+C 0x6F41 la ese ya va por la segunda mitad
+C 0x6F44 la curvatura con que empieza cada clase
+C 0x6F48 dos bytes por clase
+C 0x6F49 curvatura inicial
+C 0x6F4D BC = la palabra a la que apunta HL
+C 0x6F50 curvatura, con signo
+C 0x6F55 las clases con cartel
+C 0x6F58 60 a 63
+C 0x6F5C 64 a 67
+C 0x6F60 68 a 74
+C 0x6F62 un 5 que no lee nadie
+C 0x6F68 un 3 que no lee nadie
+C 0x6F6E un 3 que no lee nadie
+C 0x705C estado; bit 7, ya se ha entrado
+C 0x705F en la muestra no hay puntos
+C 0x7064 tres bytes por premio
+C 0x7065 por tres
+C 0x7068 premios
+C 0x706C puntos, BCD
+C 0x706F BCD, tres bytes
+C 0x7073 mas el acarreo de antes
+C 0x7074 en decimal
+C 0x707C que se repinte
+C 0x707F no ha pasado de 999.999
+C 0x7080 marcas de la partida: 1 puntos al tope, 2 sin tiempo, 3 muestra, 5 se acabo, 6 jugando
+C 0x7083 bit 1: tope
+C 0x7085 mejor puntuacion, BCD
+C 0x7088 pues 999.999 en la mejor puntuacion
+C 0x708A 99 en los tres
+C 0x7090 mejor puntuacion, BCD
+C 0x7093 puntos, BCD
+C 0x709A resta sin guardar: solo interesa el acarreo
+C 0x709B la mejor, menos los puntos
+C 0x70A1 marcas de la partida: 1 puntos al tope, 2 sin tiempo, 3 muestra, 5 se acabo, 6 jugando
+C 0x70A4 pasados de 999.999 ya la tenia puesta
+C 0x70AA copia los tres
+C 0x70BF hay que repintar los puntos
+C 0x70C7 puntos, el byte alto
+C 0x70CA fila 0, columna 6
+C 0x70D2 E, bit 7: aun no ha salido ninguna cifra
+C 0x70D4 el nibble alto de A: 0x3, para hacer la cifra
+C 0x70D8 la cifra de arriba, a A
+C 0x70DB un cero de los de delante
+C 0x70E3 en blanco
+C 0x70E9 el octeto, por el puerto de datos
+C 0x70EB espera al VDP
+C 0x70F0 deja el byte como estaba
+C 0x70F8 fila 1, columna 7
+C 0x70FE velocidad en km/h
+C 0x7101 centenas
+C 0x7104 el puerto del VDP que dice la BIOS
+C 0x7108 cuenta restas
+C 0x7113 devuelve la que sobra
+C 0x7117 decenas
+C 0x7119 cuenta restas
+C 0x7125 y unidades
+C 0x7129 el caracter de la cifra
+C 0x712E segundos que quedan
+C 0x7131 estado; bit 7, ya se ha entrado
+C 0x7134 en la meta solo se pinta
+C 0x7139 los semaforos no gastan tiempo
+C 0x713E 60 cuadros por segundo
+C 0x7140 60
+C 0x7144 un segundo menos
+C 0x7147 no baja de cero
+C 0x7148 sin tiempo, la partida sigue mientras ruede
+C 0x714B aun rueda?
+C 0x714D marcas de la partida: 1 puntos al tope, 2 sin tiempo, 3 muestra, 5 se acabo, 6 jugando
+C 0x7153 la ficha del jugador
+C 0x7156 y la moto no se este estrellando
+C 0x7159 bit 5: se acabo
+C 0x715B estado 5
+C 0x715D estado; bit 7, ya se ha entrado
+C 0x7161 ya estaba?
+C 0x716A de diez en diez
+C 0x7170 fila 0, columna 14
+C 0x7176 lo que queda, las unidades
+C 0x717E dos bytes por cifra
+C 0x7183 cifras grandes: Arriba y abajo de cada cifra
+C 0x7190 la fila de abajo
+C 0x71AD marcha pintada
+C 0x71B0 marcha: 0 corta, 1 media, 2 larga
+C 0x71B3 ha cambiado?
+C 0x71B6 dos caracteres por marcha
+C 0x71BA dibujos marcha: Arriba y abajo: corta, media y larga
+C 0x71BE fila 0, columna 17
+C 0x71C6 y debajo
+C 0x71D3 fila 1, columna 26
+C 0x71D9 el puerto del VDP que dice la BIOS
+C 0x71DD distancia que falta, la cifra entera
+C 0x71E1 el caracter de la cifra
+C 0x71E5 espera al VDP
+C 0x71E7 el punto
+C 0x71EE un byte, dos cifras
+C 0x71F3 distancia que falta, en centesimas y BCD
+C 0x71F8 ya no falta nada
+C 0x71F9 lo que avanza la carretera: velocidad por cuatro
+C 0x71FC avance que aun no se ha descontado
+C 0x7201 avance que aun no se ha descontado
+C 0x7205 a restar de 512 en 512, cuatro como mucho
+C 0x7208 avance que aun no se ha descontado, de 256 en 256
+C 0x720E menos 512
+C 0x7214 otros 512
+C 0x721A y otros
+C 0x7221 distancia que falta, en centesimas y BCD
+C 0x7225 BCD
+C 0x7226 en decimal
+C 0x722C en decimal
+C 0x7230 no baja de cero
+C 0x7233 distancia que falta, en centesimas y BCD
+C 0x7236 velocidad en km/h
+C 0x7239 el byte alto
+C 0x723A mas de 255 km/h?
+C 0x723B menos de 256
+C 0x723C premio 4: 5 puntos
+C 0x7240 desde 300 km/h
+C 0x7246 premio 3: 4 puntos, desde 277
+C 0x724B premio 2: 3 puntos, desde 256
+C 0x7251 premio 1: 2 puntos, desde 150
+C 0x7256 premio 0: 1 punto, si se mueve
+C 0x725C dibujo semaforo: Cinco filas de 24 octetos
+C 0x725F dibujos del tercio 3, caracter 03
+C 0x7262 cinco filas de tres caracteres
+C 0x7268 colores del tercio 3, caracter 03
+C 0x7271 dibujo semaforo: Cinco filas de 24 octetos
+C 0x7274 dibujos del tercio 3, caracter 1A
+C 0x727D colores del tercio 3, caracter 1A
+C 0x7286 cuatro pasos
+C 0x7288 pasos que le quedan al semaforo
+C 0x728B 174 cuadros hasta el primero
+C 0x728D cuadros hasta el paso siguiente
+C 0x7290 el letrero de la etapa 1
+C 0x7292 letrero que hay que pintar
+C 0x7295 las voces de la musica
+C 0x7298 la musica de la partida
+C 0x729A melodia que se pide; 81, el sonido de la partida
+C 0x72A0 rutina del efecto que empieza
+C 0x72A4 pasos que le quedan al semaforo
+C 0x72AB un cuadro menos
+C 0x72AD 51 cuadros entre luz y luz
+C 0x72B0 un paso menos
+C 0x72B1 se quitan
+C 0x72B5 cinco bytes por paso
+C 0x72B9 por cuatro
+C 0x72BB por cinco
+C 0x72C2 DE = la palabra a la que apunta HL
+C 0x72C6 el puntero, byte bajo
+C 0x72C8 y alto
+C 0x72CA el primero de los dos semaforos
+C 0x72D4 el otro, 23 caracteres a la derecha
+C 0x72DE el puerto del VDP que dice la BIOS
+C 0x72E5 espera al VDP
+C 0x72EB la fila de caracteres de abajo
+C 0x72F5 borra el letrero
+C 0x72F7 letrero que hay que pintar
+C 0x72FC a cero los dibujos
+C 0x7305 dibujos del tercio 3, caracter 1A
+C 0x730E y del color de la tierra
+C 0x7310 colores del tercio 3, caracter 03
+C 0x7319 colores del tercio 3, caracter 1A
+C 0x731C 6149 bytes
+C 0x7323 el puerto del VDP que dice la BIOS
+C 0x732A espera al VDP
+C 0x732F la fila de caracteres de abajo
+C 0x7458 etapa, de 1 a 5
+C 0x745B en la etapa 4 es de noche: no hay nubes
+C 0x745E velocidad en km/h
+C 0x7463 parada, un paso
+C 0x7467 curvatura
+C 0x746C con signo en el bit 7
+C 0x747A por cuatro
+C 0x747D negativo: 0x4000 menos eso
+C 0x7486 posicion de las nubes
+C 0x7491 posicion de las nubes
+C 0x7495 BC = el indice
+C 0x7497 nubes: Tres filas de 64 caracteres
+C 0x74A3 la que corre copiada en 0xE800
+C 0x74AD en el dibujo cada fila son 64
+C 0x74B5 32 caracteres
+C 0x74BE el octeto, por el puerto de datos
+C 0x74C5 ha llegado a la 64?
+C 0x74C8 vuelve al principio de la fila
+C 0x758D clase del tramo
+C 0x7592 en el control empieza el cambio de fondo
+C 0x7594 cambio de fondo en marcha
+C 0x7597 cambio de fondo: el viejo ya ha salido
+C 0x759A cambio de fondo: ya ha pasado el primer cartel
+C 0x759D columna del fondo
+C 0x75A0 cambio de fondo: el nuevo ya entra
+C 0x75A3 cambio de fondo: el viejo ya ha salido
+C 0x75A7 el fondo viejo ya ha salido y falta el nuevo
+C 0x75A8 clase del tramo
+C 0x75AC en la recta de salida no
+C 0x75AD velocidad en km/h
+C 0x75B2 parada tampoco
+C 0x75B3 curvatura, byte alto: a cuanto se corre el horizonte
+C 0x75B7 ni en recta
+C 0x75C1 velocidad en km/h
+C 0x75C9 media velocidad
+C 0x75CA media velocidad por debajo de 75
+C 0x75CF un poco menos
+C 0x75D0 cuanto se corre el fondo
+C 0x75D9 por ocho
+C 0x75DA por ocho
+C 0x75E8 posicion del fondo
+C 0x75F3 posicion del fondo
+C 0x75F7 BC = el indice
+C 0x75F9 el dibujo del horizonte
+C 0x75FD fila 11, columna 0
+C 0x7602 cambio de fondo en marcha
+C 0x7606 en pleno cambio de fondo
+C 0x7608 clase del tramo
+C 0x760B clases 68 a 73
+C 0x760D en los tramos con cartel
+C 0x7611 cambio de fondo: ya ha pasado el primer cartel
+C 0x7614 cambio de fondo: ya ha pasado el primer cartel
+C 0x761B cuanto se corre el fondo
+C 0x761F columna del fondo
+C 0x762E en la primera columna aun no
+C 0x7634 cambio de fondo: el nuevo ya entra
+C 0x7639 cambio de fondo: el nuevo ya entra
+C 0x7643 la que corre copiada en 0xE818
+C 0x765A cambio de fondo en marcha
+C 0x765E cuanto se corre el fondo
+C 0x766B columna del fondo
+C 0x7672 el octeto, por el puerto de datos
+C 0x7678 columna del fondo
+C 0x767B 25
+C 0x7681 cambio de fondo en marcha
+C 0x7685 la columna 64
+C 0x7689 columna del fondo
+C 0x7691 cambio de fondo: el viejo ya ha salido
+C 0x7694 cambio de fondo en marcha
+C 0x769A cambio de fondo: el viejo ya ha salido
+C 0x769D etapa, de 1 a 5
+C 0x76AE columna del fondo
+C 0x76B1 33
+C 0x76B7 cambio de fondo en marcha
+C 0x76C2 lo que falta hasta la columna 32
+C 0x76CA etapa, de 1 a 5
+C 0x76D5 el octeto, por el puerto de datos
+C 0x76E1 cambio de fondo: el viejo ya ha salido
+C 0x76E4 cambio de fondo en marcha
+C 0x76E9 cambio de fondo: el viejo ya ha salido
+C 0x76F2 vuelve al principio de la fila
+C 0x76F6 el octeto, por el puerto de datos
+C 0x76FD ya estaba en marcha?
+C 0x7703 tipo; bit 7, en uso
+C 0x770A nace en la linea 96, el horizonte
+C 0x770E columna
+C 0x7711 postura
+C 0x7715 figuras rival lejos
+C 0x7724 el bit 7 del primero: el jugador va mas deprisa
+C 0x7729 bit 1: hacia el jugador
+C 0x772D bit 0: hacia el horizonte
+C 0x772F hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x7738 linea
+C 0x773B desde la linea 176 va por otra tabla
+C 0x7740 la linea, contada desde el horizonte
+C 0x7743 BC = el indice
+C 0x7745 donde esta el borde izquierdo en esa linea
+C 0x774E columna
+C 0x7812 ya estaba en marcha?
+C 0x7818 tipo; bit 7, en uso
+C 0x781C nace en la linea 96, el horizonte
+C 0x7823 columna
+C 0x7826 postura
+C 0x782A figuras rival lejos
+C 0x7839 el bit 7 del primero: el jugador va mas deprisa
+C 0x783E bit 1: hacia el jugador
+C 0x7842 lo lee y no lo usa
+C 0x7845 bit 0: hacia el horizonte
+C 0x7847 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x7850 linea
+C 0x7853 desde la linea 176 va por otra tabla
+C 0x7858 la linea, contada desde el horizonte
+C 0x785B BC = el indice
+C 0x785D donde esta el borde derecho en esa linea
+C 0x7866 columna
+C 0x786C ya estaba en marcha?
+C 0x7872 tipo; bit 7, en uso
+C 0x7876 nace en la linea 96, el horizonte
+C 0x787D columna
+C 0x7880 postura
+C 0x7884 figuras rival lejos
+C 0x7893 el bit 7 del primero: el jugador va mas deprisa
+C 0x7898 bit 1: hacia el jugador
+C 0x789C bit 0: hacia el horizonte
+C 0x789E hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x78A7 linea
+C 0x78AA desde la linea 176 va por otra tabla
+C 0x78AC ya cerca, deja de torcer
+C 0x78AF la linea, contada desde el horizonte
+C 0x78B2 BC = el indice
+C 0x78B4 donde esta el borde izquierdo en esa linea
+C 0x78BD columna
+C 0x78C3 ya estaba en marcha?
+C 0x78C9 tipo; bit 7, en uso
+C 0x78CD nace en la linea 208, por detras
+C 0x78D1 columna
+C 0x78D5 postura
+C 0x78D9 figura rival cerca: Y de cerca, cinco sprites
+C 0x78E8 el bit 7 del primero: el jugador va mas deprisa
+C 0x78ED bit 1: hacia el jugador
+C 0x78F1 bit 0: hacia el horizonte
+C 0x78F3 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x78FC linea
+C 0x78FF desde la linea 176 va por otra tabla
+C 0x7904 la linea, contada desde el horizonte
+C 0x7907 BC = el indice
+C 0x7909 donde esta el borde izquierdo en esa linea
+C 0x7912 columna
+C 0x7918 ya estaba en marcha?
+C 0x791E tipo; bit 7, en uso
+C 0x7922 nace en la linea 192, por detras
+C 0x7926 columna
+C 0x792A postura
+C 0x792E figura rival cerca: Y de cerca, cinco sprites
+C 0x793D el bit 7 del primero: el jugador va mas deprisa
+C 0x7942 bit 1: hacia el jugador
+C 0x7946 lo lee y no lo usa
+C 0x7949 bit 0: hacia el horizonte
+C 0x794B hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x7954 linea
+C 0x7957 desde la linea 176 va por otra tabla
+C 0x795C la linea, contada desde el horizonte
+C 0x795F BC = el indice
+C 0x7961 donde esta el borde derecho en esa linea
+C 0x796A columna
+C 0x7970 ya estaba en marcha?
+C 0x7976 tipo; bit 7, en uso
+C 0x797A nace en la linea 208, por detras
+C 0x797E columna
+C 0x7982 postura
+C 0x7986 figura rival cerca: Y de cerca, cinco sprites
+C 0x7995 el bit 7 del primero: el jugador va mas deprisa
+C 0x799A bit 1: hacia el jugador
+C 0x799E bit 0: hacia el horizonte
+C 0x79A0 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x79A9 linea
+C 0x79AC desde la linea 176 va por otra tabla
+C 0x79B1 la linea, contada desde el horizonte
+C 0x79B4 BC = el indice
+C 0x79B6 donde esta el borde izquierdo en esa linea
+C 0x79BF columna
+C 0x79C5 ya estaba en marcha?
+C 0x79CB tipo; bit 7, en uso
+C 0x79CF nace en la linea 96, el horizonte
+C 0x79D6 columna
+C 0x79D9 postura
+C 0x79DD figuras rival lejos
+C 0x79EC el bit 7 del primero: el jugador va mas deprisa
+C 0x79F1 bit 1: hacia el jugador
+C 0x79F5 bit 0: hacia el horizonte
+C 0x79F7 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x7A00 linea
+C 0x7A03 desde la linea 176 va por otra tabla
+C 0x7A05 ya cerca, deja de torcer
+C 0x7A08 la linea, contada desde el horizonte
+C 0x7A0B BC = el indice
+C 0x7A0D donde esta el borde derecho en esa linea
+C 0x7A16 columna
+C 0x7A1C ya estaba en marcha?
+C 0x7A22 tipo; bit 7, en uso
+C 0x7A26 nace en la linea 208, por detras
+C 0x7A2A columna
+C 0x7A2E postura
+C 0x7A32 figura rival cerca: Y de cerca, cinco sprites
+C 0x7A41 el bit 7 del primero: el jugador va mas deprisa
+C 0x7A46 bit 1: hacia el jugador
+C 0x7A4A bit 0: hacia el horizonte
+C 0x7A4C hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x7A55 linea
+C 0x7A58 desde la linea 176 va por otra tabla
+C 0x7A5D la linea, contada desde el horizonte
+C 0x7A60 BC = el indice
+C 0x7A62 donde esta el borde derecho en esa linea
+C 0x7A6B columna
+C 0x7A71 borde izquierdo en cada linea
+C 0x7A75 cuatro columnas hacia dentro
+C 0x7A78 borde derecho en cada linea
+C 0x7A7C seis
+C 0x7A85 cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x7A89 donde empiezan sus sprites
+C 0x7A8C solo la primera ficha marca la distancia para que salgan las demas
+C 0x7A8F el bit 7 del primero: el jugador va mas deprisa
+C 0x7A92 el jugador va mas deprisa?
+C 0x7A96 no: se aleja
+C 0x7A99 lo que se aleja
+C 0x7A9B lo que ha andado el que sale de frente
+C 0x7A9F lo que ha andado el que sale de frente
+C 0x7AA2 lo que se acerca
+C 0x7AA3 lo que ha andado el que sale de frente
+C 0x7AAD cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x7AB1 donde empiezan sus sprites
+C 0x7AB4 solo la primera ficha
+C 0x7AB7 el bit 7 del primero: el jugador va mas deprisa
+C 0x7ABE lo que ha andado el que viene por detras
+C 0x7AC1 lo que se acerca
+C 0x7AC3 lo que ha andado el que viene por detras
+C 0x7AC7 lo que ha andado el que viene por detras
+C 0x7ACA lo que se aleja
+C 0x7ACB lo que ha andado el que viene por detras
+C 0x7ACF de momento, no
+C 0x7AD1 linea
+C 0x7AD4 linea 144
+C 0x7AD8 y 184
+C 0x7ADC en la franja
+C 0x7ADE el rival va a la par
+C 0x7AE1 igual que antes?
+C 0x7AE5 ha entrado
+C 0x7AEA ha salido
+C 0x7AED rutina del efecto que empieza
+C 0x7AF0 el rival va a la par
+C 0x7AF4 linea
+C 0x7AF7 cuanto mas abajo, mas se mueve
+C 0x7AFB linea 122
+C 0x7AFF linea 135
+C 0x7B03 linea 148
+C 0x7B07 linea 161
+C 0x7B0E 149 de 256 desde la linea 161
+C 0x7B17 16 de 256
+C 0x7B20 42
+C 0x7B29 64
+C 0x7B32 96
+C 0x7B3B 112
+C 0x7B41 velocidad en km/h
+C 0x7B44 byte bajo de la velocidad
+C 0x7B47 velocidad entre ocho
+C 0x7B4E el bit 7 del primero: el jugador va mas deprisa
+C 0x7B51 el jugador, mas deprisa
+C 0x7B53 desde 176 km/h
+C 0x7B57 no: los rivales se alejan
+C 0x7B5C casi parado: 5
+C 0x7B5F 6 por 8: 48 km/h
+C 0x7B66 96 km/h
+C 0x7B6D 144 km/h
+C 0x7B77 248 km/h
+C 0x7B7E 288 km/h
+C 0x7B88 tamano, de 0 a 4
+C 0x7B8B cinco tamanos
+C 0x7B8D franjas: Lineas en que cambia el tamano: 100, 114, 125 y 140
+C 0x7B92 linea
+C 0x7B95 mas arriba que esa linea?
+C 0x7B9C tipo; bit 7, en uso
+C 0x7BA6 el mismo de antes
+C 0x7BA7 ha cambiado de tamano?
+C 0x7BA9 tamano, de 0 a 4
+C 0x7BAD tabla tamanos rival: Las cinco figuras de una moto rival
+C 0x7BB6 el mayor usa los cinco sprites
+C 0x7BB7 el quinto
+C 0x7BBA los demas dejan sprites sin usar: fuera
+C 0x7BBF tercer sprite
+C 0x7BC3 la entrada que toca
+C 0x7BC4 el cuarto lleva tres sprites
+C 0x7BC8 fuera
+C 0x7BCD fuera
+C 0x7BD0 fuera
+C 0x7BE4 el mismo de antes
+C 0x7BE6 tamano, de 0 a 4
+C 0x7BE9 tipo; bit 7, en uso
+C 0x7BEC tipos 11 y 12, el paisaje
+C 0x7BF1 etapa, de 1 a 5
+C 0x7BF4 en la etapa 4
+C 0x7BF8 tipo; bit 7, en uso
+C 0x7BFB el lado derecho tiene otro objeto
+C 0x7C06 etapa, de 1 a 5
+C 0x7C0E tabla paisaje 4: De las farolas de la derecha en la etapa 4
+C 0x7C14 13 y 14
+C 0x7C18 el cartel de la flecha a la derecha, que se pone a la izquierda
+C 0x7C22 15 y 16
+C 0x7C26 tabla cartel der
+C 0x7C2C etapa, de 1 a 5
+C 0x7C2F ultima etapa
+C 0x7C33 tabla control: De los carteles GO! del control
+C 0x7C39 tabla meta: De los carteles GOAL
+C 0x7CA1 linea desde la 176
+C 0x7CA4 BC = el indice
+C 0x7CA6 borde cerca izq: Donde estaria el borde izquierdo en esas lineas
+C 0x7CAA donde va el borde
+C 0x7CAC separacion cerca: Sigue, de la 176 a la 207
+C 0x7CB0 tipo; bit 7, en uso
+C 0x7CB3 objeto del borde o moto?
+C 0x7CB7 la que se cruza lleva cinco menos
+C 0x7CBC mas la separacion
+C 0x7CBD columna
+C 0x7CC4 el borde menos la separacion
+C 0x7CCC cinco menos
+C 0x7CD0 separacion cruza 3: La que sale del horizonte por la izquierda y se cruza
+C 0x7CD5 separacion izquierda
+C 0x7CDA separacion cruza 6: La que viene de atras por la izquierda y se cruza
+C 0x7E0F linea desde la 176
+C 0x7E12 BC = el indice
+C 0x7E14 borde cerca der: Donde estaria el borde derecho en esas lineas
+C 0x7E18 donde va el borde
+C 0x7E1A separacion cerca der: Sigue, de la 176 a la 207
+C 0x7E1E tipo; bit 7, en uso
+C 0x7E21 objeto del borde o moto?
+C 0x7E25 la que se cruza lleva doce mas
+C 0x7E2A menos la separacion
+C 0x7E2B columna
+C 0x7E32 mas la separacion
+C 0x7E3C doce mas
+C 0x7E40 separacion derecha: Columnas entre el borde derecho y la moto, por linea
+C 0x7E45 separacion cruza 7: La que sale del horizonte por la derecha y se cruza
+C 0x7E4A separacion cruza 8: La que viene de atras por la derecha y se cruza
+C 0x7F7F linea
+C 0x7F82 cuanto mas abajo, mas se mueve
+C 0x7F99 234 de 256 de linea
+C 0x7FA2 21
+C 0x7FAB 42
+C 0x7FB4 113
+C 0x7FBD 134
+C 0x7FC6 170
+C 0x7FCC velocidad en km/h
+C 0x7FD2 velocidad entre ocho
+C 0x7FDC parada o casi
+C 0x7FE5 96 km/h
+C 0x7FEC 144 km/h
+C 0x7FF3 200 km/h
+C 0x7FFA 248 km/h
+C 0x8001 288 km/h
+C 0x800B cuadros hasta girar las ruedas de los rivales
+C 0x800E un cuadro menos
+C 0x800F aun no toca
+C 0x8011 cuanto mas deprisa, mas a menudo
+C 0x8016 los escalones 6 a 9 siguen a 1 a 3
+C 0x801B BC = el indice
+C 0x801D cuadros ruedas: Cuadros entre cambio y cambio, por escalon
+C 0x8023 parada no giran
+C 0x8025 los cuadros hasta el siguiente
+C 0x8026 que dibujo de ruedas toca, rivales
+C 0x802A cualquier valor vale: solo se mira si da cero
+C 0x802C un juego de dibujos
+C 0x8032 y el otro
+C 0x808C cuadros hasta girar las del jugador
+C 0x8091 tres cuadros
+C 0x8094 que dibujo de ruedas toca, jugador
+C 0x809A lista jugador a: Seis trozos de la moto del jugador
+C 0x80A0 lista jugador b: Los mismos sitios
+C 0x80F3 etapa, de 1 a 5
+C 0x80F7 BC = el indice
+C 0x80F9 la tabla empieza en la etapa 1
+C 0x80FC tabla por etapa
+C 0x80FE DE = la palabra a la que apunta HL
+C 0x8102 los sprites desde el D8
+C 0x8105 320 bytes
+C 0x8118 dibujos carteles: Dibujos AC a D7: los carteles de curva
+C 0x811B tramos carretera
+C 0x811E 352 bytes
+C 0x8127 la puerta siguiente esta por salir
+C 0x812A solo si toca
+C 0x812C clase del tramo
+C 0x812F tramo 74
+C 0x8132 etapa, de 1 a 5
+C 0x8135 la ultima etapa es la meta
+C 0x8139 dibujos control: Dibujos AC a CF: GO!, el cartel del control
+C 0x813E dibujos meta: Dibujos AC a CF: GOAL
+C 0x8141 tramos carretera
+C 0x8144 352 bytes
+C 0x814D hay rivales
+C 0x8152 las tres fichas
+C 0x8156 el bit 7 del primero: el jugador va mas deprisa
+C 0x8159 el jugador va mas deprisa?
+C 0x815D no: vienen por detras
+C 0x8163 la tercera ficha
+C 0x8166 espera a que la ultima se vaya
+C 0x816B tipo; bit 7, en uso
+C 0x816F la segunda ficha
+C 0x8175 lo que ha andado el que viene por detras, en lineas
+C 0x8178 69 lineas
+C 0x817E la segunda ficha
+C 0x8182 la tercera ficha
+C 0x8187 lo que ha andado el que viene por detras, en lineas
+C 0x818A 101 lineas
+C 0x8190 la tercera ficha
+C 0x8194 tipo; bit 7, en uso
+C 0x819A la tercera ficha
+C 0x81A2 tipo; bit 7, en uso
+C 0x81A6 la segunda ficha
+C 0x81AC lo que ha andado el que sale de frente, en lineas
+C 0x81AF 10 lineas
+C 0x81B5 la segunda ficha
+C 0x81B9 la tercera ficha
+C 0x81BE lo que ha andado el que sale de frente, en lineas
+C 0x81C1 36 lineas
+C 0x81C7 la tercera ficha
+C 0x81CB el registro R, que cambia con cada instruccion
+C 0x81D0 BC = el indice
+C 0x81D2 azar detras: Con el jugador en el centro: 4, 5, 6, 8 o ninguno
+C 0x81D5 segun donde este el jugador, otra tabla
+C 0x81D9 el tipo
+C 0x81EB el registro R
+C 0x81ED uno de 16
+C 0x81F0 BC = el indice
+C 0x81F2 azar frente: 1, 2, 3, 7 o ninguno
+C 0x81F6 el tipo
+C 0x8208 donde empieza la moto a lo ancho
+C 0x820C su derecha no llega a la columna 112?
+C 0x820E 112 menos la derecha del jugador
+C 0x8211 o su izquierda pasa de la 144
+C 0x8213 144 menos la izquierda del jugador
+C 0x8215 azar por izquierda: Tipos 4 y 6
+C 0x8219 azar por derecha: Tipos 5 y 8
+C 0x823D los dos objetos del borde
+C 0x8241 clase del tramo
+C 0x8244 las clases 60 a 63 son curvas con cartel
+C 0x8248 paisaje: hasta el primer cartel no hay
+C 0x824D la segunda ficha
+C 0x8253 linea de la segunda ficha
+C 0x8256 de una a otra, 24 lineas
+C 0x8259 tipo; bit 7, en uso
+C 0x825F tipo; bit 7, en uso
+C 0x8264 la segunda ficha
+C 0x8269 linea
+C 0x826C 24 lineas mas abajo que el horizonte
+C 0x826F la segunda ficha
+C 0x8274 clases 60 a 63?
+C 0x8278 tipo; bit 7, en uso
+C 0x827E 15: a la derecha
+C 0x8285 la primera curva enciende el paisaje, el cartel del control y los rivales
+C 0x828A 1 es si
+C 0x828C hay paisaje en el borde
+C 0x828F la puerta siguiente esta por salir
+C 0x8292 esta puerta aun no ha dado tiempo
+C 0x8295 no es la meta
+C 0x8298 hay rivales
+C 0x829F hay rivales
+C 0x82A3 linea
+C 0x82A6 24 lineas mas abajo que el horizonte
+C 0x82A9 la segunda ficha
+C 0x82AE la segunda ficha
+C 0x82B3 clases 64 a 67?
+C 0x82B7 tipo; bit 7, en uso
+C 0x82BD 13: a la izquierda
+C 0x82C4 hay paisaje en el borde
+C 0x82CB hay paisaje en el borde
+C 0x82CE la puerta siguiente esta por salir
+C 0x82D1 esta puerta aun no ha dado tiempo
+C 0x82D4 no es la meta
+C 0x82D7 hay rivales
+C 0x82DE hay rivales
+C 0x82E2 la segunda ficha
+C 0x82E7 linea
+C 0x82EA 24 lineas mas abajo que el horizonte
+C 0x82ED la segunda ficha
+C 0x82F2 la puerta
+C 0x82F5 la puerta siguiente esta por salir
+C 0x82FA tipo; bit 7, en uso
+C 0x82FF la segunda ficha
+C 0x8304 los dos lados a la vez
+C 0x8308 la segunda ficha
+C 0x830C etapa, de 1 a 5
+C 0x830F en la ultima etapa
+C 0x8314 no hay mas paisaje hasta la primera curva
+C 0x8317 hay paisaje en el borde
+C 0x831C hay paisaje en el borde
+C 0x831F hay rivales
+C 0x8322 la puerta siguiente esta por salir
+C 0x8325 no es la meta
+C 0x8329 hay rivales
+C 0x832E esta puerta aun no ha dado tiempo
+C 0x8333 los dos objetos del borde
+C 0x8336 el lado izquierdo de la puerta
+C 0x8339 linea
+C 0x833C ha llegado a la linea 168
+C 0x833F etapa, de 1 a 5
+C 0x8343 la etapa nueva, en B
+C 0x8344 segundos que quedan
+C 0x8347 el tiempo de premio
+C 0x834B no pasa de 99
+C 0x834F 99
+C 0x8351 segundos que quedan
+C 0x8354 otra vez 2,00 por delante
+C 0x8357 distancia que falta, en centesimas y BCD
+C 0x835B avance que aun no se ha descontado
+C 0x835F se lee otro tramo ya
+C 0x8362 por donde va el recorrido
+C 0x8365 se salta lo que quede de este
+C 0x8367 por donde va el recorrido
+C 0x836A el letrero, tres veces
+C 0x836C cuadros del parpadeo
+C 0x836F tres veces
+C 0x8371 veces que falta por parpadear
+C 0x8374 la etapa nueva
+C 0x8375 etapa, de 1 a 5
+C 0x8378 los dibujos del borde
+C 0x837B y el fondo
+C 0x837E el sonido del control
+C 0x8381 rutina del efecto que empieza
+C 0x8385 esta puerta aun no ha dado tiempo
+C 0x8388 etapa, de 1 a 5
+C 0x838B desde la etapa 2
+C 0x838D BC = el indice
+C 0x8392 dos colores por etapa
+C 0x8394 DE = la palabra a la que apunta HL
+C 0x8398 el color de la tierra
+C 0x83A6 cuadros del parpadeo
+C 0x83AC al empezar la vuelta se pinta
+C 0x83B0 etapa, de 1 a 5
+C 0x83B3 letreros 5 a 9
+C 0x83B5 letrero que hay que pintar
+C 0x83B8 un cuadro menos
+C 0x83BA etapa, de 1 a 5
+C 0x83BD la noche
+C 0x83BF de noche se borra con otro caracter
+C 0x83C4 letrero que hay que pintar
+C 0x83C7 veces que falta por parpadear
+C 0x83CA una vuelta menos
+C 0x83CC 40 cuadros por vuelta
+C 0x83CE cuadros del parpadeo
+C 0x83D2 no es la meta
+C 0x83D7 los dos objetos del borde
+C 0x83DA lado izquierdo de la puerta
+C 0x83DD linea del primer objeto del borde
+C 0x83E0 linea 168
+C 0x83E3 la meta
+C 0x83E5 estado; bit 7, ya se ha entrado
+C 0x83E9 etapa, de 1 a 5
+C 0x83EE dos bytes por puntero
+C 0x83F3 DE = la palabra a la que apunta HL
+C 0x83F6 el dibujo del horizonte
+C 0x83FA etapa, de 1 a 5
+C 0x83FD la etapa 4 es de noche
+C 0x8401 seis filas de cielo
+C 0x8404 192 bytes
+C 0x840F y seis del caracter 0, que se ve del color del fondo
+C 0x841F 32 de 256
+C 0x8421 el caracter 7D
+C 0x8425 cielo negro
+C 0x842D y otras 96, con luces
+C 0x8435 32 de 256
+C 0x8437 una luz
+C 0x843B negro
+C 0x8443 negro
+C 0x8445 96 bytes
+C 0x844E la luna: crece con el numero de recorrido
+C 0x8453 lunas
+C 0x8457 que luna
+C 0x8458 fila 8, columna 10
+C 0x845F el numero al azar anterior
+C 0x8462 HL por cinco
+C 0x8464 por cuatro
+C 0x8467 13683
+C 0x846B el numero al azar anterior
+C 0x846E el byte alto
+C 0x84E4 ya estaba en marcha?
+C 0x84EA tipo; bit 7, en uso
+C 0x84EE nace en la linea 96, el horizonte
+C 0x84F5 columna
+C 0x84F8 postura
+C 0x84FD el objeto del borde es un cartel o una puerta
+C 0x8500 fig punto: De lejos, un punto
+C 0x850C cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x850F bit 1: hacia el jugador
+C 0x8511 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x851A linea
+C 0x851D desde la linea 176 va por otra tabla
+C 0x8522 la linea, contada desde el horizonte
+C 0x8525 BC = el indice
+C 0x8527 donde esta el borde izquierdo en esa linea
+C 0x8530 columna
+C 0x8536 ya estaba en marcha?
+C 0x853C tipo; bit 7, en uso
+C 0x8540 nace en la linea 96, el horizonte
+C 0x8547 columna
+C 0x854A postura
+C 0x854F el objeto del borde es un cartel o una puerta
+C 0x8552 fig punto: De lejos, un punto
+C 0x855E cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x8561 bit 1: hacia el jugador
+C 0x8563 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x856C linea
+C 0x856F desde la linea 176 va por otra tabla
+C 0x8574 la linea, contada desde el horizonte
+C 0x8577 BC = el indice
+C 0x8579 donde esta el borde derecho en esa linea
+C 0x8584 columna
+C 0x858A ya estaba en marcha?
+C 0x8590 tipo; bit 7, en uso
+C 0x8594 nace en la linea 96, el horizonte
+C 0x859B columna
+C 0x859E postura
+C 0x85A2 bit 0: hacia el horizonte
+C 0x85A4 el objeto del borde es un cartel o una puerta
+C 0x85A7 fig punto: De lejos, un punto
+C 0x85B3 cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x85B6 bit 1: hacia el jugador
+C 0x85B8 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x85C1 linea
+C 0x85C4 desde la linea 176 va por otra tabla
+C 0x85C9 la linea, contada desde el horizonte
+C 0x85CC BC = el indice
+C 0x85CE donde esta el borde izquierdo en esa linea
+C 0x85D7 columna
+C 0x85DD ya estaba en marcha?
+C 0x85E3 tipo; bit 7, en uso
+C 0x85E7 nace en la linea 96, el horizonte
+C 0x85EE columna
+C 0x85F1 postura
+C 0x85F5 bit 0: hacia el horizonte
+C 0x85F7 el objeto del borde es un cartel o una puerta
+C 0x85FA fig punto: De lejos, un punto
+C 0x8606 cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x8609 bit 1: hacia el jugador
+C 0x860B hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x8614 linea
+C 0x8617 desde la linea 176 va por otra tabla
+C 0x861C la linea, contada desde el horizonte
+C 0x861F BC = el indice
+C 0x8621 donde esta el borde izquierdo en esa linea
+C 0x862A columna
+C 0x8630 ya estaba en marcha?
+C 0x8636 tipo; bit 7, en uso
+C 0x863A nace en la linea 96, el horizonte
+C 0x8641 columna
+C 0x8644 postura
+C 0x8648 bit 0: hacia el horizonte
+C 0x864A el objeto del borde es un cartel o una puerta
+C 0x864D fig punto: De lejos, un punto
+C 0x8659 cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x865C bit 1: hacia el jugador
+C 0x865E hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x8667 linea
+C 0x866A desde la linea 176 va por otra tabla
+C 0x866F la linea, contada desde el horizonte
+C 0x8672 BC = el indice
+C 0x8674 donde esta el borde derecho en esa linea
+C 0x867F columna
+C 0x8685 ya estaba en marcha?
+C 0x868B tipo; bit 7, en uso
+C 0x868F nace en la linea 96, el horizonte
+C 0x8696 columna
+C 0x8699 postura
+C 0x869D bit 0: hacia el horizonte
+C 0x869F el objeto del borde es un cartel o una puerta
+C 0x86A2 fig punto: De lejos, un punto
+C 0x86AE cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x86B1 bit 1: hacia el jugador
+C 0x86B3 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x86BC linea
+C 0x86BF desde la linea 176 va por otra tabla
+C 0x86C4 la linea, contada desde el horizonte
+C 0x86C7 BC = el indice
+C 0x86C9 donde esta el borde derecho en esa linea
+C 0x86D4 columna
+C 0x86DA ya estaba en marcha?
+C 0x86E0 tipo; bit 7, en uso
+C 0x86E4 nace en la linea 96, el horizonte
+C 0x86EB columna
+C 0x86EE postura
+C 0x86F2 bit 0: hacia el horizonte
+C 0x86F4 el objeto del borde es un cartel o una puerta
+C 0x86F7 fig puerta lejos: La puerta de lejos
+C 0x8703 cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x8706 bit 1: hacia el jugador
+C 0x8708 hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x8711 linea
+C 0x8714 desde la linea 176 va por otra tabla
+C 0x8719 la linea, contada desde el horizonte
+C 0x871C BC = el indice
+C 0x871E donde esta el borde izquierdo en esa linea
+C 0x8727 columna
+C 0x872D ya estaba en marcha?
+C 0x8733 tipo; bit 7, en uso
+C 0x8737 nace en la linea 96, el horizonte
+C 0x873E columna
+C 0x8741 postura
+C 0x8745 bit 0: hacia el horizonte
+C 0x8747 el objeto del borde es un cartel o una puerta
+C 0x874A fig puerta lejos: La puerta de lejos
+C 0x8756 cuanto se mueve de arriba abajo; en el menu, la espera
+C 0x8759 bit 1: hacia el jugador
+C 0x875B hacia donde se mueve la ficha: 0 arriba, 1 abajo, 2 izquierda, 3 derecha
+C 0x8764 linea
+C 0x8767 desde la linea 176 va por otra tabla
+C 0x876C la linea, contada desde el horizonte
+C 0x876F BC = el indice
+C 0x8771 donde esta el borde derecho en esa linea
+C 0x877C columna
+C 0x8782 borde izquierdo en cada linea
+C 0x8789 borde derecho en cada linea
+C 0x8954 repintar los dibujos una vez
+C 0x8958 clase del tramo
+C 0x895B eses y carteles, aparte
+C 0x8962 entrada en curva a la derecha
+C 0x8966 a la izquierda
+C 0x896A linea por la que va el cambio de la carretera
+C 0x896D los primeros 16 avances
+C 0x8971 ha llegado ya el cambio a donde esta el rival?
+C 0x8974 si no, sigue como estaba
+C 0x8979 postura
+C 0x897E clases 2F en adelante: ya no
+C 0x8982 linea por la que va el cambio de la carretera
+C 0x8985 los 16 primeros avances
+C 0x898C postura
+C 0x8991 postura
+C 0x8996 clase del tramo
+C 0x899D posturas
+C 0x89A2 postura
+C 0x89A6 clase del tramo
+C 0x89AC BC = el indice
+C 0x89AE posturas carteles: Clases 60 a 74
+C 0x8A0D eses 40 a 4A
+C 0x8A16 hacia donde iba tumbado
+C 0x8A19 iba a la derecha?
+C 0x8A1B estaba al otro lado: se pone recto un momento
+C 0x8A1D postura
+C 0x8A24 jugador: clase de curva; rival: cuadros que se queda recto
+C 0x8A28 postura
+C 0x8A2C hacia donde iba tumbado
+C 0x8A30 ya cuenta los cuadros recto
+C 0x8A35 hacia donde iba tumbado
+C 0x8A38 iba a la izquierda?
+C 0x8A3C postura
+C 0x8A43 jugador: clase de curva; rival: cuadros que se queda recto
+C 0x8A47 postura
+C 0x8A4B hacia donde iba tumbado
+C 0x8A4F ya cuenta los cuadros recto
+C 0x8A54 y 4B a 5F
+C 0x8A5F hacia donde iba tumbado
+C 0x8A62 iba a la izquierda?
+C 0x8A66 postura
+C 0x8A6D jugador: clase de curva; rival: cuadros que se queda recto
+C 0x8A71 postura
+C 0x8A75 hacia donde iba tumbado
+C 0x8A79 ya cuenta los cuadros recto
+C 0x8A7E hacia donde iba tumbado
+C 0x8A81 iba a la derecha?
+C 0x8A85 postura
+C 0x8A8C jugador: clase de curva; rival: cuadros que se queda recto
+C 0x8A90 postura
+C 0x8A94 hacia donde iba tumbado
+C 0x8A98 ya cuenta los cuadros recto
+C 0x8A9D el bit 7 del primero: el jugador va mas deprisa
+C 0x8AA0 el jugador va mas deprisa?
+C 0x8AA4 linea
+C 0x8AA8 linea por la que va el cambio de la carretera
+C 0x8AAC el cambio baja desde la linea 112
+C 0x8AAE ha pasado del rival?
+C 0x8AB0 ya se sabe donde lo alcanzo
+C 0x8AB5 ya se sabe donde lo alcanzo
+C 0x8ABB linea
+C 0x8ABF linea por la que va el cambio de la carretera
+C 0x8AC5 ha pasado del rival?
+C 0x8AC7 linea en que lo alcanzo
+C 0x8ACA ya se sabe donde lo alcanzo
+C 0x8ACF linea
+C 0x8AD3 linea en que lo alcanzo
+C 0x8AD6 contra lo recordado
+C 0x8AD8 ya cuenta los cuadros recto
+C 0x8AE1 BC = el indice
+C 0x8AE7 cuantos cuadros
+C 0x8AE8 jugador: clase de curva; rival: cuadros que se queda recto
+C 0x8AEB ya cuenta los cuadros recto
+C 0x8AF5 linea
+C 0x8AF8 solo entre las lineas 156
+C 0x8AFB y 179
+C 0x8AFE postura
+C 0x8B03 BC = el indice
+C 0x8B05 segun lo tumbado que vaya
+C 0x8B09 columna
+C 0x8B0C su primera columna
+C 0x8B0F y la ultima
+C 0x8B10 donde empieza la moto a lo ancho
+C 0x8B13 acaba antes de que empiece el jugador
+C 0x8B16 o empieza despues de que acabe
+C 0x8B18 ha chocado
+C 0x8B1B choque
+C 0x8B24 linea
+C 0x8B27 entre las lineas 152
+C 0x8B2A y 183
+C 0x8B2D el objeto del borde es un cartel o una puerta
+C 0x8B31 cartel o paisaje
+C 0x8B33 los carteles y las puertas, 12 columnas
+C 0x8B37 etapa, de 1 a 5
+C 0x8B3C BC = el indice
+C 0x8B42 columna
+C 0x8B45 su primera columna
+C 0x8B48 y la ultima
+C 0x8B49 donde empieza la moto a lo ancho
+C 0x8B4C acaba antes de que empiece el jugador
+C 0x8B4F o empieza despues de que acabe
+C 0x8B51 ha chocado
+C 0x8B54 choque
+C 0x8B66 un segundo, si ya estaba puesto
+C 0x8B6B 1080 cuadros
+C 0x8B71 hay rivales
+C 0x8B74 etapa, de 1 a 5
+C 0x8B77 la noche
+C 0x8B79 de noche, con otras letras
+C 0x8B7D letrero 12
+C 0x8B7F letrero que hay que pintar
+C 0x8B82 la melodia del fin
+C 0x8B84 melodia que se pide; 81, el sonido de la partida
+C 0x8B8A espera al cuadro siguiente
+C 0x8B8D botones recien pulsados
+C 0x8B90 un boton la corta
+C 0x8B95 cuenta larga
+C 0x8BA0 estado; bit 7, ya se ha entrado
+C 0x8BA6 no es la meta
+C 0x8BA9 letrero 2
+C 0x8BAB letrero que hay que pintar
+C 0x8BAE 48 cuadros de carretera
+C 0x8BB1 la misma melodia que el rotulo
+C 0x8BB3 melodia que se pide; 81, el sonido de la partida
+C 0x8BB8 espera al cuadro siguiente
+C 0x8BC4 48 veces
+C 0x8BC8 sobra tiempo?
+C 0x8BD0 espera al cuadro siguiente
+C 0x8BD3 velocidad en km/h
+C 0x8BDC 30 cuadros
+C 0x8BE0 espera al cuadro siguiente
+C 0x8BE5 segundos que quedan
+C 0x8BED espera al cuadro siguiente
+C 0x8BF2 100 puntos (1000 en el marcador)
+C 0x8BF7 un pitido
+C 0x8BF9 melodia que se pide; 81, el sonido de la partida
+C 0x8BFD un segundo menos
+C 0x8C00 120 cuadros
+C 0x8C04 espera al cuadro siguiente
+C 0x8C09 "CHALLENGE THE NEXT COURSE"
+C 0x8C0B letrero que hay que pintar
+C 0x8C10 espera al cuadro siguiente
+C 0x8C13 velocidad en km/h
+C 0x8C1A 180 cuadros
+C 0x8C1E espera al cuadro siguiente
+C 0x8C23 letrero 4: borra
+C 0x8C25 letrero que hay que pintar
+C 0x8C28 recorrido, de 0 a 7
+C 0x8C2D ocho recorridos
+C 0x8C31 y luego el nivel siguiente
+C 0x8C35 despues del tercero se repite
+C 0x8C39 con dos segundos menos en cada control
+C 0x8C3C dos segundos
+C 0x8C3E pero nunca menos de 40
+C 0x8C42 segundos de premio en cada control
+C 0x8C47 nivel, de 0 a 2; bit 7, repintar
+C 0x8C4C 70 segundos que no llegan a verse: 0x4C37 vuelve a poner 50
+C 0x8C4E segundos que quedan
+C 0x8C53 espera al cuadro siguiente
+C 0x8C56 las variables de la moto y de la carretera
+C 0x8C57 los sprites
+C 0x8C5A el byte siguiente
+C 0x8C5D 127 bytes
+C 0x8C63 los dos objetos del borde
+C 0x8C67 el segundo objeto del borde
+C 0x8C6D avance que aun no se ha descontado
+C 0x8C70 ya hay tramo puesto
+C 0x8C73 por donde va el recorrido
+C 0x8C76 marcha: 0 corta, 1 media, 2 larga
+C 0x8C79 nota del motor
+C 0x8C7C etapa 1
+C 0x8C7E etapa, de 1 a 5
+C 0x8C81 estado 3, a jugar
+C 0x8C83 estado; bit 7, ya se ha entrado
+C 0x8C87 letrero que hay que pintar
+C 0x8C8D pedido atendido
+C 0x8C90 cuatro bytes por letrero
+C 0x8C91 por cuatro
+C 0x8C92 por cuatro
+C 0x8C97 donde
+C 0x8C9B y que dice
+C 0x8C9D y alto
+C 0x8C9F el puerto del VDP que dice la BIOS
+C 0x8CA6 un caracter
+C 0x8CA9 a la VRAM
+C 0x8DCD melodia que se pide; 81, el sonido de la partida
+C 0x8DD0 0x81: el de la partida
+C 0x8DD7 voz 1: la musica, canal A
+C 0x8DDB tres voces
+C 0x8DE0 un efecto nuevo?
+C 0x8DE3 la nota del motor
+C 0x8DE6 hay efecto en marcha?
+C 0x8DEC sus dos voces
+C 0x8DF3 segunda voz del efecto
+C 0x8DFA voz 1: la musica, canal A
+C 0x8E01 voz 2: el motor, canal C
+C 0x8E08 voz 3: el acompanamiento, canal B
+C 0x8E10 rutina del efecto que empieza
+C 0x8E14 no hay nada pedido
+C 0x8E17 efectos en marcha
+C 0x8E1A hay alguno que manda mas?
+C 0x8E1D no suena: se tira la vuelta
+C 0x8E21 junta la marca
+C 0x8E22 efectos en marcha
+C 0x8E25 mezclador
+C 0x8E27 tres tonos, sin ruido
+C 0x8E2D cede ante todos y no deja marca
+C 0x8E33 part entra a: Partitura
+C 0x8E36 part entra b: Partitura
+C 0x8E3C cede ante todos y no deja marca
+C 0x8E42 part sale a: Partitura
+C 0x8E45 part sale b: Partitura
+C 0x8E4A cede ante el choque y el control; marca 1
+C 0x8E50 part tierra a: Partitura
+C 0x8E53 part tierra b: Partitura
+C 0x8E58 igual; marca 1
+C 0x8E5E part derrape a: Partitura
+C 0x8E61 part derrape b: Partitura
+C 0x8E69 voz 1: lo que dura y la cuenta
+C 0x8E6C voz 2: lo que dura y la cuenta
+C 0x8E6F voz 3: lo que dura y la cuenta
+C 0x8E72 la voz del canal A
+C 0x8E75 voz 1: su partitura
+C 0x8E78 el motor, en su nota mas grave
+C 0x8E7B voz 2: periodo del motor
+C 0x8E7F la voz del canal B
+C 0x8E82 voz 3: su partitura
+C 0x8E87 la voz 1, callada
+C 0x8E8A la voz 2, callada
+C 0x8E8F no cede ante nadie; marca 2
+C 0x8E95 calla lo que quede de otros
+C 0x8E96 voz 4: cuenta de repeticiones
+C 0x8E99 voz 5: cuenta de repeticiones
+C 0x8E9C part control a: Partitura
+C 0x8E9F part control b: Partitura
+C 0x8EA4 no cede ante nadie; marca 2
+C 0x8EAA mezclador
+C 0x8EAC ruido en el canal C
+C 0x8EB1 part choque a: Partitura
+C 0x8EB4 part choque b: Partitura
+C 0x8EB7 voz 6: su partitura
+C 0x8EBB voz 6: el ruido
+C 0x8EC0 voz 5: su partitura
+C 0x8EC4 voz 5: el efecto, segundo tono
+C 0x8EC7 voz 4: su partitura
+C 0x8ECA la musica del canal A y el motor se callan mientras dure
+C 0x8ECC la voz 1, callada
+C 0x8ECF la voz 2, callada
+C 0x8ED2 segunda voz del efecto
+C 0x8ED6 un cuadro, y cuenta a cero
+C 0x8ED9 voz 4: lo que dura y la cuenta
+C 0x8EDC voz 5: lo que dura y la cuenta
+C 0x8EDF voz 6: lo que dura y la cuenta
+C 0x8EE5 ya no hay pedido
+C 0x8EE8 rutina del efecto que empieza
+C 0x8EEC tres tonos
+C 0x8EEE mezclador
+C 0x8EF3 voces partida
+C 0x8EF6 voz 1: la musica, canal A
+C 0x8EF9 seis de nueve bytes
+C 0x8EFE cuadros que lleva
+C 0x8F01 un cuadro mas
+C 0x8F02 cuadros que lleva
+C 0x8F05 se ha acabado la nota?
+C 0x8F0B por donde va la partitura
+C 0x8F0E por donde va, byte alto
+C 0x8F11 lo siguiente de la partitura
+C 0x8F12 de E0 en adelante, ordenes
+C 0x8F18 bit 3: periodos sueltos en vez de notas
+C 0x8F22 una nota
+C 0x8F24 su periodo
+C 0x8F2A la entrada que toca
+C 0x8F2B dos bytes por nota
+C 0x8F2D periodo
+C 0x8F32 periodo, byte alto
+C 0x8F37 periodo, byte alto
+C 0x8F3C periodo
+C 0x8F3F bit 5: y cuanto resbala
+C 0x8F47 cuanto resbala
+C 0x8F4A lo que dura
+C 0x8F4C lo que dura la nota
+C 0x8F4F por donde va la partitura
+C 0x8F52 por donde va, byte alto
+C 0x8F56 paso de la envolvente
+C 0x8F59 cuadros que lleva
+C 0x8F9C el dato de la orden
+C 0x8F9D volumen
+C 0x8FA4 marcas de la voz: 7 encendida, 5 resbala, 3 periodos sueltos
+C 0x8FAB marcas de la voz: 7 encendida, 5 resbala, 3 periodos sueltos
+C 0x8FB2 marcas de la voz: 7 encendida, 5 resbala, 3 periodos sueltos
+C 0x8FB9 marcas de la voz: 7 encendida, 5 resbala, 3 periodos sueltos
+C 0x8FC0 el dato de la orden
+C 0x8FC1 envolvente
+C 0x8FC9 DE = la palabra a la que apunta HL
+C 0x8FD0 DE = la palabra a la que apunta HL
+C 0x8FD8 cada una guarda su vuelta
+C 0x8FDB regreso de E0, byte alto
+C 0x8FE1 regreso de E1
+C 0x8FE4 regreso de E1, byte alto
+C 0x8FEA regreso de E0
+C 0x8FED regreso de E0, byte alto
+C 0x8FF3 regreso de E1
+C 0x8FF6 regreso de E1, byte alto
+C 0x8FFC contador 2 de la ficha
+C 0x9001 contador 1 de la ficha
+C 0x900A empieza
+C 0x900C cuantas veces
+C 0x900F una menos
+C 0x9010 quedan
+C 0x901B que final
+C 0x901C que marcas se quitan
+C 0x9022 la entrada que toca
+C 0x9023 efectos en marcha
+C 0x9026 quita su marca
+C 0x9027 efectos en marcha
+C 0x902B la musica y el motor vuelven a oirse
+C 0x902E la voz 2, callada
+C 0x9031 y no sigue con la voz
+C 0x9033 callada por un efecto
+C 0x9036 callada por un efecto
+C 0x9038 periodo
+C 0x903B periodo, byte alto
+C 0x903E sin periodo: silencio
+C 0x903F es cero?
+C 0x9047 marcas de la voz: 7 encendida, 5 resbala, 3 periodos sueltos
+C 0x904E con signo
+C 0x9051 el periodo menos lo que resbala
+C 0x9052 hacia que lado
+C 0x905F periodo
+C 0x9062 periodo, byte alto
+C 0x9065 envolvente
+C 0x906B tabla envolventes: Once envolventes
+C 0x9076 volumen
+C 0x907A registro del PSG
+C 0x9080 registro del PSG
+C 0x9083 el 6 es el ruido: un solo registro
+C 0x9087 el registro alto del tono
+C 0x908D registro del PSG
+C 0x9094 el ruido suena por el canal C
+C 0x909E cuenta de cuadros del motor
+C 0x90A1 cuadro si, cuadro no
+C 0x90A2 cuenta de cuadros del motor
+C 0x90A5 nota del motor
+C 0x90A9 BC = el indice
+C 0x90AB el periodo de esa nota
+C 0x90B1 el motor va de golpe a su nota
+C 0x90B5 hay que ir de golpe?
+C 0x90B8 el motor va de golpe a su nota
+C 0x90BD voz 2: periodo del motor
+C 0x90C1 la diferencia con la nota
+C 0x90CC cuenta de cuadros del motor
+C 0x90CF un cuadro 24 mas grave y el otro 24 mas agudo
+C 0x90D3 24
+C 0x90D8 menos 24
+C 0x90DC voz 2: periodo del motor
+C 0x90E2 el puntero, byte bajo
+C 0x90E4 y alto
+C 0x916B cero no es ninguna
+C 0x9170 de 81 a 93
+C 0x9175 la orden, desde cero
+C 0x9178 88: el rotulo y la meta
+C 0x917C 89: fin de la partida
+C 0x9180 8C: el pitido de los puntos
+C 0x9184 8D: el menu
+C 0x918B melodia menu
+C 0x9190 melodia pitido
+C 0x9195 melodia rotulo
+C 0x919A melodia fin
+C 0x919D tres tonos, sin ruido
+C 0x919F mezclador
+C 0x91A4 voz 1: la musica, canal A
+C 0x91AD el primer byte
+C 0x91B0 9 bytes
+C 0x91B3 los nueve de la ROM
+C 0x91B5 la pila de la voz, vacia
+C 0x91B7 0x20
+C 0x91B9 la primera nota, ya
+C 0x91BB un cuadro
+C 0x91CA atendida
+C 0x91CC melodia que se pide; 81, el sonido de la partida
+C 0x91D1 marcas de la voz: 7 encendida, 5 resbala, 3 periodos sueltos
+C 0x91D5 solo las encendidas
+C 0x91E1 cuadros que lleva
+C 0x91E4 un cuadro mas
+C 0x91E5 cuadros que lleva
+C 0x91E8 lo que dura la nota
+C 0x91EE marcas de la voz: 7 encendida, 5 resbala, 3 periodos sueltos
+C 0x91F5 bit 2: no lo pone ninguna partitura
+C 0x91FE la entrada que toca
+C 0x9200 el puntero, byte bajo
+C 0x9202 y alto
+C 0x9205 paso de la envolvente
+C 0x9209 paso de la envolvente
+C 0x920C dos pasos por byte
+C 0x9212 la entrada que toca
+C 0x9214 dos pasos
+C 0x9218 el nibble alto
+C 0x9219 entre ocho
+C 0x921D 0: otra vez desde el principio
+C 0x921F 1: se queda en el ultimo
+C 0x9223 paso de la envolvente
+C 0x922C paso de la envolvente
+C 0x922F con blanco por delante
+C 0x9231 volumen
+C 0x9234 sin acarreo se ha pasado de callada
+C 0x923A por donde va la partitura
+C 0x923D por donde va, byte alto
+C 0x9240 por aqui se vuelve de cada orden
+C 0x9242 de E0 en adelante, ordenes
+C 0x9247 marcas de la voz: 7 encendida, 5 resbala, 3 periodos sueltos
+C 0x924F menor de 80: solo dura
+C 0x9252 una nota
+C 0x9256 mas lo que se transporte la voz
+C 0x9259 periodos
+C 0x925F la entrada que toca
+C 0x9262 periodo
+C 0x9267 periodo, byte alto
+C 0x926A marcas de la voz: 7 encendida, 5 resbala, 3 periodos sueltos
+C 0x926E sin resbalar
+C 0x9272 cuanto resbala
+C 0x9275 lo que dura
+C 0x9277 lo que dura la nota
+C 0x927B paso de la envolvente
+C 0x927E por donde va la partitura
+C 0x9281 por donde va, byte alto
+C 0x9285 cuadros que lleva
+C 0x9290 melodia que se pide; 81, el sonido de la partida
+C 0x9296 EC: se queda parada
+C 0x9299 el regreso
+C 0x929D 20 huecos
+C 0x929F tabla ordenes melodia: E0 a F2
+C 0x92A5 la entrada que toca
+C 0x92A7 el puntero, byte bajo
+C 0x92A9 y alto
+C 0x92D6 cuantas notas
+C 0x92D7 transporte
+C 0x92DA transporte
+C 0x92DE el dato
+C 0x92DF volumen
+C 0x92E5 el dato
+C 0x92E6 envolvente
+C 0x92EB DE = la palabra a la que apunta HL
+C 0x92F0 la direccion del trozo
+C 0x92F6 la pila va dentro de la ficha de la voz
+C 0x92F9 pila de la voz
+C 0x92FC pila de la voz
+C 0x92FF pila de la voz
+C 0x9304 la entrada que toca
+C 0x9305 guarda por donde iba
+C 0x930B HL = la ficha de la voz
+C 0x930E pila de la voz
+C 0x9313 la entrada que toca
+C 0x9314 DE = la palabra a la que apunta HL
+C 0x9317 pila de la voz
+C 0x931A pila de la voz
+C 0x9320 la cuenta que toca
+C 0x9325 HL = la ficha de la voz
+C 0x9329 la cuenta
+C 0x932D empieza
+C 0x932E cuantas veces
+C 0x9330 una menos
+C 0x9339 que final
+C 0x933A marcas acaba: Que marcas deja puestas cada final
+C 0x9340 la entrada que toca
+C 0x9341 efectos en marcha
+C 0x9344 quita su marca
+C 0x9345 efectos en marcha
+C 0x9348 la voz, apagada
+C 0x934A marcas de la voz: 7 encendida, 5 resbala, 3 periodos sueltos
+C 0x934D se tira la vuelta de la orden y de la voz
+C 0x9354 registro del PSG
+C 0x9357 el ruido
+C 0x935B va por el canal C
+C 0x935E registro 8, 9 o 10
+C 0x9365 voz 1: la musica, canal A
+C 0x9368 el byte siguiente
+C 0x936B 191 bytes
+C 0x936E a cero
+C 0x9372 volumen cero
+C 0x9374 canal A
+C 0x9379 canal B
+C 0x937E canal C
